@@ -219,12 +219,6 @@
       "confirm": "Excluir card"
     },
     "notFound": "Card não encontrado",
-    "typeHints": {
-      "basic": "Pergunta na frente e resposta no verso.",
-      "reversed": "Cria dois cards: um em cada sentido, cada um com seu agendamento.",
-      "cloze": "Uma frase com lacunas para completar.",
-      "type": "Você digita a resposta antes de ver o verso."
-    },
     "clozeFront": "Frase com lacunas",
     "clozeHint": "Marque cada lacuna entre chaves duplas, por exemplo {{example}}.",
     "tools": {
