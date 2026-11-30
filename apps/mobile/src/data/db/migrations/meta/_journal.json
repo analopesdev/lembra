@@ -8,6 +8,83 @@
       "when": 1795394357706,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1795477449843,
+      "tag": "0001_puzzling_spyke",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795479508500,
+      "tag": "0002_states_collection",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1795480142367,
+      "tag": "0003_cards_by_collection",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1795481752876,
+      "tag": "0004_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1795482659539,
+      "tag": "0005_settings_profile",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1795484731250,
+      "tag": "0006_settings_avatar_glass",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1795485020073,
+      "tag": "0007_noop_compat",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1795562087734,
+      "tag": "0008_card_content_kind",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1795562257807,
+      "tag": "0009_card_pair_index",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1795565041777,
+      "tag": "0010_media",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1795868388689,
+      "tag": "0011_study_days",
+      "breakpoints": true
     }
   ]
 }

@@ -26,6 +26,11 @@ export function makeCard(n: number, over: Partial<Card> = {}): Card {
     collectionId: "col-1",
     front: `frente ${n}`,
     back: `verso ${n}`,
+    frontDoc: null,
+    backDoc: null,
+    kind: "basic",
+    direction: "forward",
+    pairId: null,
     tags: ["a", "b"],
     importance: 2,
     status: "active",
@@ -363,6 +368,231 @@ export const cardsContract: readonly ContractCase[] = [
         (v) => v.activeCount === 2,
       );
       eq(today.retainedCount >= 1, true, "retained_until reconstruído");
+    },
+  },
+  {
+    name: "watchToday agrupa por coleção (ativos, retidos) e os vencidos trazem a coleção",
+    async run({ repo, setNow }) {
+      setNow(T0);
+      await repo.saveMany([
+        makeCard(1, { collectionId: "col-a" }),
+        makeCard(2, { collectionId: "col-a" }),
+        makeCard(3, { collectionId: "col-b" }),
+        makeCard(4, { collectionId: "col-b", status: "suspended" }),
+      ]);
+      await repo.recordReview({ id: "r1", cardId: makeCard(1).id, at: T0, rating: 3 });
+      const today = await nextValue(repo.watchToday(T0), (v) => v.activeCount === 3 && v.retainedCount === 1);
+      const stats = Object.fromEntries(
+        today.byCollection.map((c) => [c.collectionId, [c.active, c.retained]]),
+      );
+      eq(stats, { "col-a": [2, 1], "col-b": [1, 0] }, "por coleção");
+      eq(
+        today.dueRows.map((r) => [r.id, r.collectionId]).sort(),
+        [
+          [makeCard(2).id, "col-a"],
+          [makeCard(3).id, "col-b"],
+        ],
+        "vencidos com coleção",
+      );
+    },
+  },
+  {
+    name: "mover o card de coleção atualiza o agrupamento da tela Hoje",
+    async run({ repo, setNow }) {
+      setNow(T0);
+      await repo.saveMany([makeCard(1, { collectionId: "col-a" }), makeCard(2, { collectionId: "col-a" })]);
+      await repo.save(makeCard(2, { collectionId: "col-b", updatedAt: new Date(T0.getTime() + 1000) }));
+      const today = await nextValue(repo.watchToday(T0), (v) => v.byCollection.length === 2);
+      eq(
+        Object.fromEntries(today.byCollection.map((c) => [c.collectionId, c.active])),
+        { "col-a": 1, "col-b": 1 },
+        "agrupamento depois da mudança",
+      );
+    },
+  },
+  {
+    name: "watchCards: mais novos primeiro, página com limite e hasMore, sem excluídos, de uma só coleção",
+    async run({ repo, setNow }) {
+      setNow(T0);
+      const at = (n: number) => new Date(T0.getTime() + n * 1000);
+      await repo.saveMany([
+        makeCard(1, { createdAt: at(1) }),
+        makeCard(2, { createdAt: at(2), status: "suspended" }),
+        makeCard(3, { createdAt: at(3) }),
+        makeCard(4, { createdAt: at(4) }),
+        makeCard(5, { createdAt: at(5), collectionId: "outra" }),
+      ]);
+      await repo.softDelete(makeCard(4).id);
+      const page1 = await nextValue(repo.watchCards({ collectionId: "col-1", limit: 2 }), () => true);
+      eq(
+        [page1.items.map((c) => c.id), page1.hasMore],
+        [[makeCard(3).id, makeCard(2).id], true],
+        "primeira página",
+      );
+      const all = await nextValue(repo.watchCards({ collectionId: "col-1", limit: 10 }), () => true);
+      eq(
+        [all.items.map((c) => c.id), all.hasMore],
+        [[makeCard(3).id, makeCard(2).id, makeCard(1).id], false],
+        "tudo",
+      );
+    },
+  },
+  {
+    name: "editar o card (save) atualiza o texto e a lista reativa, preservando o estado de estudo",
+    async run({ repo, setNow }) {
+      setNow(T0);
+      await repo.save(makeCard(1));
+      await repo.recordReview({ id: "r1", cardId: makeCard(1).id, at: T0, rating: 3 });
+      const before = await repo.getState(makeCard(1).id);
+      await repo.save(
+        makeCard(1, { front: "Editada", importance: 3, updatedAt: new Date(T0.getTime() + 5000) }),
+      );
+      const page = await nextValue(
+        repo.watchCards({ collectionId: "col-1", limit: 5 }),
+        (v) => v.items[0]?.front === "Editada",
+      );
+      eq([page.items[0]?.back, page.items[0]?.importance], ["verso 1", 3], "campos");
+      eq(await repo.getState(makeCard(1).id), before, "estado FSRS preservado");
+    },
+  },
+  {
+    name: "suspender tira o card da revisão e reativar o devolve, sem perder o histórico",
+    async run({ repo, setNow }) {
+      setNow(T0);
+      await repo.save(makeCard(1));
+      const due = await nextValue(repo.watchToday(T0), (v) => v.dueRows.length === 1);
+      eq(due.activeCount, 1, "ativo");
+      await repo.save(makeCard(1, { status: "suspended", updatedAt: new Date(T0.getTime() + 1000) }));
+      const off = await nextValue(repo.watchToday(T0), (v) => v.activeCount === 0);
+      eq([off.dueRows.length, off.byCollection.length], [0, 0], "fora da revisão");
+      await repo.save(makeCard(1, { status: "active", updatedAt: new Date(T0.getTime() + 2000) }));
+      const on = await nextValue(repo.watchToday(T0), (v) => v.activeCount === 1);
+      eq(on.dueRows.length, 1, "de volta");
+    },
+  },
+  {
+    name: "softDeleteByCollection exclui só os cards da coleção, tira da revisão e enfileira um delete por card",
+    async run({ repo, setNow }) {
+      setNow(T0);
+      await repo.saveMany([makeCard(1), makeCard(2), makeCard(3, { collectionId: "outra" })]);
+      const before = (await repo.pendingOutbox()).length;
+      eq(await repo.softDeleteByCollection("col-1"), 2, "quantidade excluída");
+      eq(await repo.softDeleteByCollection("col-1"), 0, "idempotente");
+      eq([await repo.get(makeCard(1).id), await repo.get(makeCard(2).id)], [null, null], "cards ocultos");
+      eq((await repo.get(makeCard(3).id))?.collectionId, "outra", "outra coleção intacta");
+      const today = await nextValue(repo.watchToday(T0), (v) => v.activeCount === 1);
+      eq(
+        today.byCollection.map((c) => c.collectionId),
+        ["outra"],
+        "só a outra coleção ativa",
+      );
+      const deletes = (await repo.pendingOutbox()).slice(before).filter((e) => e.op === "delete");
+      eq(deletes.length, 2, "um delete por card");
+    },
+  },
+  {
+    name: "listAll devolve os cards não excluídos de todos os status",
+    async run({ repo, setNow }) {
+      setNow(T0);
+      await repo.saveMany([
+        makeCard(1),
+        makeCard(2, { status: "suspended" }),
+        makeCard(3, { status: "draft" }),
+        makeCard(4),
+      ]);
+      await repo.softDelete(makeCard(4).id);
+      const all = await repo.listAll();
+      eq(
+        all.map((c) => [c.id, c.status]).sort(),
+        [
+          [makeCard(1).id, "active"],
+          [makeCard(2).id, "suspended"],
+          [makeCard(3).id, "draft"],
+        ].sort(),
+        "cards",
+      );
+    },
+  },
+  {
+    name: "importReviews insere só o que falta, enfileira no outbox e o rebuild reproduz o estado incremental",
+    async run({ repo, setNow }) {
+      setNow(T0);
+      const DAY = 86_400_000;
+      await repo.save(makeCard(1));
+      await repo.recordReview({ id: "a", cardId: makeCard(1).id, at: T0, rating: 3 });
+      await repo.recordReview({
+        id: "b",
+        cardId: makeCard(1).id,
+        at: new Date(T0.getTime() + 2 * DAY),
+        rating: 1,
+        retention: 0.95,
+      });
+      const expectedState = await repo.getState(makeCard(1).id);
+      const records = await repo.listAllReviews();
+      eq(records.length, 2, "dois registros");
+      const outboxBefore = (await repo.pendingOutbox()).length;
+      eq(await repo.importReviews(records), 0, "já existem: nada novo");
+      eq((await repo.pendingOutbox()).length, outboxBefore, "outbox intacto");
+      eq(
+        await repo.importReviews([
+          {
+            id: "c",
+            cardId: makeCard(1).id,
+            at: new Date(T0.getTime() + 2 * DAY + 600_000),
+            rating: 3,
+            retention: null,
+            kind: "in_session_retry",
+          },
+        ]),
+        1,
+        "um novo",
+      );
+      eq((await repo.pendingOutbox()).length, outboxBefore + 1, "uma entrada no outbox");
+      await repo.rebuildStates();
+      eq(
+        await repo.getState(makeCard(1).id),
+        expectedState,
+        "retry não muda o estado; rebuild bate com o incremental",
+      );
+      eq((await repo.listAllReviews()).length, 3, "três no histórico");
+    },
+  },
+  {
+    name: "conteúdo rico, tipo, direção e par do invertido fazem roundtrip e podem ser atualizados",
+    async run({ repo, setNow }) {
+      setNow(T0);
+      const main = makeCard(1, {
+        kind: "reversed",
+        frontDoc: '{"type":"doc","v":1,"content":[]}',
+        backDoc: null,
+      });
+      const companion = makeCard(2, {
+        kind: "reversed",
+        direction: "reverse",
+        pairId: main.id,
+        front: main.back,
+        back: main.front,
+      });
+      await repo.saveMany([main, companion]);
+      eq(await repo.get(main.id), main, "principal");
+      eq(await repo.get(companion.id), companion, "companheiro");
+      await repo.save({ ...main, frontDoc: null, kind: "basic" });
+      const back = await repo.get(main.id);
+      assert(back && back.frontDoc === null && back.kind === "basic", "atualiza tipo e conteúdo");
+      eq((await repo.get(companion.id))?.pairId, main.id, "par preservado");
+    },
+  },
+  {
+    name: "getByPair acha o companheiro do invertido e ignora o excluído",
+    async run({ repo, setNow }) {
+      setNow(T0);
+      const main = makeCard(1, { kind: "reversed" });
+      const companion = makeCard(2, { kind: "reversed", direction: "reverse", pairId: main.id });
+      await repo.saveMany([main, companion]);
+      eq((await repo.getByPair(main.id))?.id, companion.id, "companheiro");
+      eq(await repo.getByPair("nao-existe"), null, "sem par");
+      await repo.softDelete(companion.id);
+      eq(await repo.getByPair(main.id), null, "excluído não aparece");
     },
   },
 ];

@@ -11,6 +11,7 @@ export interface Subscribable<T> {
 /** Colunas mínimas para a tela Hoje e a montagem da sessão (RN-01, RN-02, RN-06): sem texto do card. */
 export interface ScheduleRow {
   readonly id: Id;
+  readonly collectionId: Id | null;
   readonly importance: 1 | 2 | 3;
   readonly due: Date;
   readonly stability: number;
@@ -18,7 +19,14 @@ export interface ScheduleRow {
 }
 
 /** Entrada da tela Hoje: contagens indexadas + só os cards vencidos (não todos os ativos). */
+export interface CollectionStats {
+  readonly collectionId: Id;
+  readonly active: number;
+  readonly retained: number;
+}
+
 export interface TodaySummary {
+  readonly byCollection: readonly CollectionStats[];
   readonly activeCount: number;
   /** Cards ativos com R ≥ 90% agora (RN-06). */
   readonly retainedCount: number;
@@ -35,9 +43,28 @@ export interface ReviewInput {
   readonly kind?: ReviewKind;
 }
 
+export interface CardListQuery {
+  readonly collectionId: Id;
+  readonly limit: number;
+}
+
+export interface CardListPage {
+  readonly items: readonly Card[];
+  readonly hasMore: boolean;
+}
+
+export interface ReviewRecord {
+  readonly id: Id;
+  readonly cardId: Id;
+  readonly at: Date;
+  readonly rating: Rating;
+  readonly retention: number | null;
+  readonly kind: ReviewKind;
+}
+
 export interface OutboxEntry {
   readonly id: string;
-  readonly entity: "card" | "review";
+  readonly entity: "card" | "review" | "collection" | "settings";
   readonly entityId: Id;
   readonly op: "upsert" | "delete";
   readonly createdAt: Date;
@@ -63,6 +90,12 @@ export interface CardsRepository {
   watchActive(): Subscribable<readonly CardWithState[]>;
   /** Tela Hoje sem varrer a base inteira: custo proporcional aos vencidos, não ao total de cards. */
   watchToday(now: Date): Subscribable<TodaySummary>;
+  watchCards(query: CardListQuery): Subscribable<CardListPage>;
+  softDeleteByCollection(collectionId: Id): Promise<number>;
+  getByPair(mainId: Id): Promise<Card | null>;
+  listAll(): Promise<readonly Card[]>;
+  listAllReviews(): Promise<readonly ReviewRecord[]>;
+  importReviews(records: readonly ReviewRecord[]): Promise<number>;
   recordReview(input: ReviewInput): Promise<void>;
   getState(cardId: Id): Promise<CardState | null>;
   listReviews(cardId: Id): Promise<readonly ReviewEvent[]>;

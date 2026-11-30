@@ -4,7 +4,8 @@
     "quizzes": "Quizzes",
     "collections": "Coleções",
     "progress": "Progresso",
-    "add": "Adicionar material"
+    "add": "Adicionar material",
+    "profile": "Perfil"
   },
   "empty": {
     "title": "Em breve",
@@ -41,7 +42,10 @@
     "seeAll": "Ver todas",
     "dueToday": "{{count}} para hoje",
     "exam": "Prova de {{name}}",
-    "examLine": "Em {{days}} dias · prontidão {{readiness}}%"
+    "examLine": "Em {{days}} dias · prontidão {{readiness}}%",
+    "examLineShort_one": "Em {{count}} dia",
+    "examLineShort_other": "Em {{count}} dias",
+    "greetingGuest": "Olá"
   },
   "add": {
     "title": "O que vamos adicionar?",
@@ -69,5 +73,349 @@
       "title": "Foto de anotação ou slide",
       "sub": "A IA lê a imagem e sugere cards"
     }
+  },
+  "review": {
+    "close": "Encerrar sessão",
+    "timeLeft": "Tempo da sessão",
+    "position": "Card {{current}} de {{total}}",
+    "show": "Mostrar resposta",
+    "answer": "Resposta",
+    "source": "Fonte",
+    "grades": {
+      "label": "Nota",
+      "again": "Errei",
+      "hard": "Difícil",
+      "good": "Bom",
+      "easy": "Fácil"
+    },
+    "gradeWarning": "Só “Errei” conta como erro. Difícil, Bom e Fácil são acertos.",
+    "retryNote": "Você errou este card: ele volta no fim da sessão.",
+    "loading": "Montando a sessão…",
+    "empty": {
+      "title": "Nada para revisar agora",
+      "text": "Quando houver cards vencidos, eles aparecem aqui."
+    },
+    "summary": {
+      "title": "Sessão concluída",
+      "reviewed": "Cards revisados",
+      "hits": "Acertos",
+      "memory": "Memória retida",
+      "retries": "Repetições na sessão",
+      "back": "Voltar para Hoje"
+    },
+    "edit": "Editar card",
+    "correctAnswer": "Resposta correta",
+    "next": "Próximo card",
+    "returnsIn_one": "Volta em {{count}} dia",
+    "returnsIn_other": "Volta em {{count}} dias",
+    "returnsToday": "Volta hoje",
+    "blank": "lacuna",
+    "typeLabel": "Sua resposta",
+    "typePlaceholder": "Digite antes de ver o verso",
+    "check": "Verificar",
+    "yourAnswer": "Sua resposta",
+    "noAnswer": "Sem resposta",
+    "exact": "Igual ao gabarito",
+    "different": "Diferente do gabarito: compare e escolha a nota",
+    "pickGrade": "Escolha a nota para continuar"
+  },
+  "collection": {
+    "newTitle": "Nova coleção",
+    "back": "Voltar",
+    "name": "Nome",
+    "namePlaceholder": "Ex.: Anatomia I",
+    "icon": "Ícone",
+    "color": "Cor",
+    "exam": "Data da prova (opcional)",
+    "examPlaceholder": "DD/MM/AAAA",
+    "examHint": "Perto da prova, o Lembra aumenta a meta de memória desta coleção.",
+    "create": "Criar coleção",
+    "preview": "Prévia",
+    "examIn_one": "Prova em {{count}} dia",
+    "examIn_other": "Prova em {{count}} dias",
+    "examToday": "Prova hoje",
+    "errors": {
+      "empty": "Dê um nome à coleção.",
+      "too_long": "O nome pode ter até 60 caracteres.",
+      "invalid": "Use o formato DD/MM/AAAA.",
+      "past": "A data da prova não pode ser no passado."
+    },
+    "iconOption": "Ícone {{name}}",
+    "iconAndColor": "Ícone e cor",
+    "colorOption": "Cor {{n}}",
+    "pickerClose": "Fechar",
+    "pickerDone": "Pronto",
+    "editTitle": "Editar coleção",
+    "saveChanges": "Salvar alterações",
+    "empty": "Nenhuma coleção ainda",
+    "emptyText": "Crie a primeira para organizar seus cards.",
+    "listTitle": "Coleções",
+    "detail": {
+      "newCard": "Novo card",
+      "noCards": "Nenhum card nesta coleção.",
+      "suspended": "Suspenso",
+      "cardsDue_one": "{{count}} para hoje",
+      "cardsDue_other": "{{count}} para hoje",
+      "menu": "Mais ações",
+      "ready": "pronta",
+      "target": "meta",
+      "examDays": "dias p/ prova",
+      "study": "Estudar {{name}}",
+      "ready_count_one": "{{count}} card pronto",
+      "ready_count_other": "{{count}} cards prontos",
+      "cardsSection": "Cards · {{count}}",
+      "drafts": "Revisar rascunhos",
+      "dueToday": "hoje"
+    },
+    "delete": {
+      "title": "Excluir coleção?",
+      "message": "Isto exclui “{{name}}” e todos os cards dela. A ação sincroniza com seus outros aparelhos.",
+      "confirm": "Excluir coleção e cards",
+      "action": "Excluir coleção"
+    },
+    "statCollections": "coleções",
+    "statDue": "para hoje",
+    "statCards": "cards no total",
+    "cardsCount_one": "{{count}} card",
+    "cardsCount_other": "{{count}} cards",
+    "retainedLabel": "{{name}}: {{pct}}% retido"
+  },
+  "card": {
+    "newTitle": "Novo card",
+    "save": "Salvar",
+    "saveAndNew": "Salvar e criar outro",
+    "type": "Tipo",
+    "types": {
+      "basic": "Básico",
+      "reversed": "Invertido",
+      "cloze": "Lacuna",
+      "type": "Digitar"
+    },
+    "front": "Frente (pergunta)",
+    "back": "Verso (resposta)",
+    "collection": "Coleção",
+    "noCollection": "Crie uma coleção antes de adicionar cards.",
+    "importance": "Importância",
+    "importanceHint": "Alta aparece primeiro perto da prova",
+    "levels": {
+      "1": "Baixa",
+      "2": "Média",
+      "3": "Alta"
+    },
+    "errors": {
+      "front_empty": "Escreva a pergunta.",
+      "back_empty": "Escreva a resposta.",
+      "collection_missing": "Escolha uma coleção.",
+      "cloze_missing": "Marque pelo menos uma lacuna entre chaves duplas."
+    },
+    "saved": "Card salvo",
+    "editTitle": "Editar card",
+    "suspend": "Suspender",
+    "unsuspend": "Reativar",
+    "suspendedNote": "Este card está suspenso e não entra nas revisões.",
+    "delete": {
+      "title": "Excluir card?",
+      "message": "O card sai das suas revisões e dos seus outros aparelhos.",
+      "confirm": "Excluir card"
+    },
+    "notFound": "Card não encontrado",
+    "typeHints": {
+      "basic": "Pergunta na frente e resposta no verso.",
+      "reversed": "Cria dois cards: um em cada sentido, cada um com seu agendamento.",
+      "cloze": "Uma frase com lacunas para completar.",
+      "type": "Você digita a resposta antes de ver o verso."
+    },
+    "clozeFront": "Frase com lacunas",
+    "clozeHint": "Marque cada lacuna entre chaves duplas, por exemplo {{example}}.",
+    "tools": {
+      "bold": "Negrito",
+      "italic": "Itálico",
+      "list": "Lista",
+      "math": "Fórmula",
+      "image": "Imagem",
+      "audio": "Áudio",
+      "remove": "Remover {{name}}"
+    }
+  },
+  "feedback": {
+    "title": "Fale com a gente",
+    "back": "Voltar",
+    "headline": "O que podemos melhorar?",
+    "lead": "Sugestão, problema ou reclamação: tudo chega para quem faz o app.",
+    "type": "Tipo",
+    "types": {
+      "suggestion": "Sugestão",
+      "problem": "Problema",
+      "complaint": "Reclamação"
+    },
+    "message": "Mensagem",
+    "counter": "{{count}} / {{max}}",
+    "attach": "Anexar print da tela (opcional)",
+    "device": "Incluir dados do aparelho",
+    "deviceHint": "Versão do app e sistema. Nada dos seus cards.",
+    "send": "Enviar",
+    "replyTo": "A resposta vai para {{email}}",
+    "sent": "Mensagem enviada. Obrigada!",
+    "errors": {
+      "empty": "Escreva a sua mensagem.",
+      "too_long": "A mensagem pode ter até {{max}} caracteres.",
+      "failed": "Não foi possível enviar. Tente de novo."
+    }
+  },
+  "common": {
+    "cancel": "Cancelar",
+    "delete": "Excluir",
+    "edit": "Editar",
+    "save": "Salvar",
+    "loadMore": "Carregar mais",
+    "close": "Fechar"
+  },
+  "onboarding": {
+    "title": "Primeiros ajustes",
+    "skip": "Pular",
+    "back": "Voltar",
+    "headline": "Oi! Quanto tempo por dia?",
+    "lead": "O Lembra monta cada sessão para caber nesse tempo. Dá para mudar depois.",
+    "minutes": "{{count}} min",
+    "minutesLabel": "{{count}} minutos por dia",
+    "reminder": "Lembrete diário",
+    "reminderAt": "Todo dia às {{time}}",
+    "examTip": "Tem prova marcada? Você informa a data ao criar a coleção, e o Lembra ajusta o ritmo.",
+    "start": "Começar",
+    "next": "Continuar",
+    "commit": "Comprometo-me",
+    "restTitle": "Quando você quer descansar?",
+    "restLead": "Dias de folga não quebram sua sequência. Você pode escolher mais de um.",
+    "restNote": "Nesses dias o Lembra não cobra revisão, mas os cards que vencerem continuam esperando por você.",
+    "goalTitle": "Para que você está estudando?",
+    "goalLead": "Uma frase sua, para lembrar por que vale a pena continuar nos dias difíceis.",
+    "goalLabel": "Minha meta",
+    "goalPlaceholder": "Escreva a sua meta",
+    "pledgeTitle": "Seu compromisso",
+    "pledge": "{{minutes}} minutos por dia, {{rest}}, até lembrar o que importa.",
+    "restNone": "sem folga fixa",
+    "restOn": "com folga {{days}}",
+    "restDays": {
+      "1": "às segundas",
+      "2": "às terças",
+      "3": "às quartas",
+      "4": "às quintas",
+      "5": "às sextas",
+      "6": "aos sábados",
+      "7": "aos domingos"
+    },
+    "restJoin": " e "
+  },
+  "intro": {
+    "progress": "Apresentação, passo {{step}} de 3",
+    "skip": "Pular",
+    "next": "Continuar",
+    "start": "Começar",
+    "s1": {
+      "title": "Revise antes\nde esquecer.",
+      "text": "O Lembra calcula o melhor momento de rever cada card. Cada revisão faz a lembrança durar mais.",
+      "art": "Curva da memória: cada revisão devolve a lembrança ao topo, e ela passa a cair mais devagar",
+      "today": "hoje",
+      "day1": "dia 1",
+      "day4": "dia 4",
+      "day12": "dia 12"
+    },
+    "s2": {
+      "title": "Seu material\nvira cards.",
+      "text": "Envie um PDF ou cole um texto. A IA sugere os cards e você aprova antes de estudar."
+    },
+    "s3": {
+      "title": "Poucos minutos\npor dia.",
+      "text": "Diga quanto tempo tem. O Lembra monta a sessão para caber nele.",
+      "minPerDay": "min por dia",
+      "week": "Semana com 5 dias estudados"
+    }
+  },
+  "backup": {
+    "exportJson": "Exportar backup completo (JSON)",
+    "exportCsv": "Exportar cards (CSV)",
+    "import": "Importar backup",
+    "exported": "Backup exportado: {{count}} cards.",
+    "exportedCsv": "Cards exportados: {{count}}.",
+    "restored": "Backup importado: {{collections}} coleções, {{cards}} cards e {{reviews}} revisões novas.",
+    "failed": "Não deu certo. Tente de novo.",
+    "errors": {
+      "not_json": "Esse arquivo não é um backup do Lembra.",
+      "wrong_format": "Esse arquivo não é um backup do Lembra.",
+      "newer_version": "Esse backup é de uma versão mais nova do app. Atualize o Lembra e tente de novo.",
+      "invalid": "O arquivo de backup está com dados inválidos.",
+      "broken_reference": "O arquivo de backup está incompleto ou corrompido."
+    }
+  },
+  "profile": {
+    "title": "Perfil",
+    "back": "Voltar",
+    "guest": "Visitante",
+    "guestHint": "Seus dados ficam só neste aparelho por enquanto.",
+    "retainedStat": "cards retidos",
+    "study": "Estudo",
+    "minutes": "Tempo por dia",
+    "memoryGoal": "Meta de memória",
+    "memoryGoalHint": "Quanto você quer lembrar na hora da revisão",
+    "newCards": "Cards novos por dia",
+    "newCardsMore": "Mais um card novo por dia",
+    "newCardsLess": "Um card novo a menos por dia",
+    "offDays": "Folgas planejadas",
+    "offDaysHint": "Dias em que a sequência não cobra estudo",
+    "days": {
+      "1": "Segunda",
+      "2": "Terça",
+      "3": "Quarta",
+      "4": "Quinta",
+      "5": "Sexta",
+      "6": "Sábado",
+      "7": "Domingo"
+    },
+    "daysShort": {
+      "1": "S",
+      "2": "T",
+      "3": "Q",
+      "4": "Q",
+      "5": "S",
+      "6": "S",
+      "7": "D"
+    },
+    "reminders": "Lembretes",
+    "dailyReminder": "Lembrete diário",
+    "avatarChange": "Trocar avatar",
+    "avatarPick": "Escolha seu avatar",
+    "avatarClose": "Fechar",
+    "avatarOption": "Avatar {{n}}",
+    "glassNav": "Menu de baixo em vidro (liquid glass)",
+    "appearance": "Aparência",
+    "themes": {
+      "light": "Claro",
+      "dark": "Escuro",
+      "auto": "Automático"
+    },
+    "security": "Segurança",
+    "faceId": "Desbloquear com Face ID",
+    "help": "Ajuda",
+    "feedback": "Enviar sugestão ou reclamação",
+    "reportProblem": "Relatar um problema",
+    "rate": "Avaliar o Lembra",
+    "account": "Conta e dados",
+    "sync": "Sincronização",
+    "privacy": "Privacidade e termos",
+    "signOut": "Sair",
+    "deleteAccount": "Excluir conta",
+    "version": "Lembra {{version}}",
+    "editName": "Editar",
+    "streakStat": "dias seguidos",
+    "freeDaysStat": "folgas livres",
+    "minutesValue": "{{count}} min",
+    "noOffDays": "Nenhuma",
+    "offDaysCount": "{{count}} dias",
+    "exportSub": "Baixe seus cards e o histórico",
+    "syncSub": "Tudo salvo neste aparelho",
+    "feedbackSub": "Lemos todas e respondemos por e-mail",
+    "reminderSub": "Todo dia às 19:30",
+    "faceIdSub": "Pede seu rosto ao abrir o app. No Android, digital ou rosto.",
+    "export": "Exportar e backup"
   }
 }

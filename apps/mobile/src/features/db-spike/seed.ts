@@ -25,6 +25,11 @@ export async function seedCards(repo: SqliteCardsRepository, db: AppDb, n: numbe
       collectionId: `col-${i % 12}`,
       front: `Pergunta ${i}: qual é o conceito número ${i} e por que ele importa no contexto?`,
       back: `Resposta ${i}: explicação curta do conceito ${i}.`,
+      frontDoc: null,
+      backDoc: null,
+      kind: "basic",
+      direction: "forward",
+      pairId: null,
       tags: ["tag" + (i % 7), "tema" + (i % 13)],
       importance: ((i % 3) + 1) as 1 | 2 | 3,
       status: i % 50 === 0 ? "suspended" : "active",
@@ -57,6 +62,7 @@ export async function seedCards(repo: SqliteCardsRepository, db: AppDb, n: numbe
         lastReview: new Date(now.getTime() - lastDaysAgo * DAY),
         isActive: c.status === "active" ? 1 : 0,
         importance: c.importance,
+        collectionId: c.collectionId,
         retainedUntil: new Date(now.getTime() - lastDaysAgo * DAY + stability * DAY),
       };
     });

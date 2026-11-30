@@ -5,153 +5,153 @@
   },
   "contract": {
     "phase": "contract",
-    "passed": 15,
+    "passed": 34,
     "failed": [],
-    "pageToReadyMs": 4124
+    "pageToReadyMs": 11587
   },
   "seed": {
     "phase": "seed",
     "cards": 10000,
-    "openMs": 168.3,
-    "seedCardsMs": 4737.3,
-    "seedStatesMs": 50027.3,
-    "pageToReadyMs": 55080
+    "openMs": 179.2,
+    "seedCardsMs": 5538.6,
+    "seedStatesMs": 74593.5,
+    "pageToReadyMs": 80631
   },
   "runs": [
     {
       "phase": "today",
       "active": 9800,
-      "openMs": 128.9,
-      "firstCallMs": 2.9,
-      "todayQueryColdMs": 161.7,
-      "todayQueryWarmMs": 32.5,
-      "computeMs": 4.9,
-      "todayReadyMs": 298.5,
-      "pageToTodayMs": 443.8,
+      "openMs": 32.1,
+      "firstCallMs": 5.3,
+      "todayQueryColdMs": 368.5,
+      "todayQueryWarmMs": 64,
+      "computeMs": 5.4,
+      "todayReadyMs": 411.4,
+      "pageToTodayMs": 845.2,
       "today": {
         "retained": 6752,
         "due": 2407,
         "top": 30
       },
-      "fullListColdMs": 1424.8,
-      "fullListWarmMs": 176.4,
-      "reactiveLatencyMedianMs": 99.6,
-      "reactiveLatencyMaxMs": 122.8,
+      "fullListColdMs": 1658.8,
+      "fullListWarmMs": 173.6,
+      "reactiveLatencyMedianMs": 123.5,
+      "reactiveLatencyMaxMs": 147.4,
       "crudMedianMs": {
-        "insert": 78.7,
-        "update": 47.3,
-        "get": 4.8,
-        "softDelete": 81.6
+        "insert": 88.9,
+        "update": 68.2,
+        "get": 4.1,
+        "softDelete": 105
       },
-      "pageToReadyMs": 7615
+      "pageToReadyMs": 9263
     },
     {
       "phase": "today",
       "active": 9810,
-      "openMs": 142.8,
-      "firstCallMs": 5.3,
-      "todayQueryColdMs": 164.3,
-      "todayQueryWarmMs": 32,
-      "computeMs": 5.5,
-      "todayReadyMs": 318.1,
-      "pageToTodayMs": 533.5,
+      "openMs": 15.7,
+      "firstCallMs": 1.4,
+      "todayQueryColdMs": 153.4,
+      "todayQueryWarmMs": 27.4,
+      "computeMs": 2.2,
+      "todayReadyMs": 172.8,
+      "pageToTodayMs": 533.3,
       "today": {
         "retained": 6752,
         "due": 2417,
         "top": 30
       },
-      "fullListColdMs": 1391.5,
-      "fullListWarmMs": 220.9,
-      "reactiveLatencyMedianMs": 71.9,
-      "reactiveLatencyMaxMs": 88.5,
+      "fullListColdMs": 1467.3,
+      "fullListWarmMs": 177.6,
+      "reactiveLatencyMedianMs": 100.6,
+      "reactiveLatencyMaxMs": 116.9,
       "crudMedianMs": {
-        "insert": 60.3,
-        "update": 51.4,
-        "get": 3.3,
-        "softDelete": 57.7
+        "insert": 83.6,
+        "update": 62.5,
+        "get": 4.1,
+        "softDelete": 81.1
       },
-      "pageToReadyMs": 6893
+      "pageToReadyMs": 8027
     },
     {
       "phase": "today",
       "active": 9810,
-      "openMs": 105.5,
-      "firstCallMs": 2.3,
-      "todayQueryColdMs": 145.9,
-      "todayQueryWarmMs": 18.2,
-      "computeMs": 2.3,
-      "todayReadyMs": 256,
-      "pageToTodayMs": 601.4,
+      "openMs": 32.6,
+      "firstCallMs": 5.5,
+      "todayQueryColdMs": 234.9,
+      "todayQueryWarmMs": 38,
+      "computeMs": 6.5,
+      "todayReadyMs": 279.6,
+      "pageToTodayMs": 622.7,
       "today": {
         "retained": 6752,
         "due": 2417,
         "top": 30
       },
-      "fullListColdMs": 1340.7,
-      "fullListWarmMs": 131,
-      "reactiveLatencyMedianMs": 77.8,
-      "reactiveLatencyMaxMs": 88.3,
+      "fullListColdMs": 1386.6,
+      "fullListWarmMs": 179.7,
+      "reactiveLatencyMedianMs": 87.5,
+      "reactiveLatencyMaxMs": 103.5,
       "crudMedianMs": {
-        "insert": 71.5,
-        "update": 58.6,
-        "get": 4.8,
-        "softDelete": 73.3
+        "insert": 74.4,
+        "update": 57.7,
+        "get": 5.1,
+        "softDelete": 76.4
       },
-      "pageToReadyMs": 7348
+      "pageToReadyMs": 7833
     },
     {
       "phase": "today",
       "active": 9810,
-      "openMs": 137.4,
-      "firstCallMs": 2.4,
-      "todayQueryColdMs": 186.8,
-      "todayQueryWarmMs": 28.2,
-      "computeMs": 2.8,
-      "todayReadyMs": 329.5,
-      "pageToTodayMs": 449.4,
-      "today": {
-        "retained": 6752,
-        "due": 2417,
-        "top": 30
-      },
-      "fullListColdMs": 1525.9,
-      "fullListWarmMs": 176.9,
-      "reactiveLatencyMedianMs": 79.5,
-      "reactiveLatencyMaxMs": 98.6,
-      "crudMedianMs": {
-        "insert": 58.7,
-        "update": 49.6,
-        "get": 3.5,
-        "softDelete": 61
-      },
-      "pageToReadyMs": 7069
-    },
-    {
-      "phase": "today",
-      "active": 9810,
-      "openMs": 119.3,
+      "openMs": 15.1,
       "firstCallMs": 2.1,
-      "todayQueryColdMs": 123.2,
-      "todayQueryWarmMs": 17.2,
-      "computeMs": 2.3,
-      "todayReadyMs": 246.9,
-      "pageToTodayMs": 383,
+      "todayQueryColdMs": 215.9,
+      "todayQueryWarmMs": 21.9,
+      "computeMs": 2.1,
+      "todayReadyMs": 235.4,
+      "pageToTodayMs": 518.1,
       "today": {
         "retained": 6752,
         "due": 2417,
         "top": 30
       },
-      "fullListColdMs": 1529.4,
-      "fullListWarmMs": 160,
-      "reactiveLatencyMedianMs": 75.7,
-      "reactiveLatencyMaxMs": 95.8,
+      "fullListColdMs": 1419,
+      "fullListWarmMs": 308.4,
+      "reactiveLatencyMedianMs": 83.4,
+      "reactiveLatencyMaxMs": 103.9,
       "crudMedianMs": {
-        "insert": 64,
-        "update": 48.3,
-        "get": 3.5,
-        "softDelete": 58.6
+        "insert": 73.8,
+        "update": 59.3,
+        "get": 4.4,
+        "softDelete": 86.9
       },
-      "pageToReadyMs": 6884
+      "pageToReadyMs": 7869
+    },
+    {
+      "phase": "today",
+      "active": 9810,
+      "openMs": 16.6,
+      "firstCallMs": 2.7,
+      "todayQueryColdMs": 230.9,
+      "todayQueryWarmMs": 29.1,
+      "computeMs": 2.1,
+      "todayReadyMs": 252.4,
+      "pageToTodayMs": 558.8,
+      "today": {
+        "retained": 6752,
+        "due": 2417,
+        "top": 30
+      },
+      "fullListColdMs": 1560.9,
+      "fullListWarmMs": 128.3,
+      "reactiveLatencyMedianMs": 91.6,
+      "reactiveLatencyMaxMs": 112.4,
+      "crudMedianMs": {
+        "insert": 79.6,
+        "update": 58.8,
+        "get": 4.2,
+        "softDelete": 77.4
+      },
+      "pageToReadyMs": 7807
     }
   ]
 }

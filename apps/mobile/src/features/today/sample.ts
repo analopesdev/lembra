@@ -2,6 +2,7 @@ import type { TodayModel } from "./model";
 
 export const SAMPLE_TODAY: TodayModel = {
   userName: "Ana",
+  avatarSeed: "ana",
   memoryRetained: 342,
   memoryRatio: 0.88,
   streakDays: 14,
@@ -20,9 +21,36 @@ export const SAMPLE_TODAY: TodayModel = {
   sessionMinutes: 10,
   caughtUpInDays: null,
   collections: [
-    { id: "c1", name: "Anatomia I", dueToday: 18, progress: 0.62, tone: "tint", icon: "bone" },
-    { id: "c2", name: "Fisiologia", dueToday: 15, progress: 0.4, tone: "collection2", icon: "heart" },
-    { id: "c3", name: "Bioquímica", dueToday: 9, progress: 0.8, tone: "collection3", icon: "flask" },
+    {
+      id: "c1",
+      name: "Anatomia I",
+      dueToday: 18,
+      progress: 0.62,
+      cardCount: 40,
+      examDaysLeft: null,
+      tone: "tint",
+      icon: "bone",
+    },
+    {
+      id: "c2",
+      name: "Fisiologia",
+      dueToday: 15,
+      progress: 0.4,
+      cardCount: 40,
+      examDaysLeft: null,
+      tone: "collection2",
+      icon: "heart",
+    },
+    {
+      id: "c3",
+      name: "Bioquímica",
+      dueToday: 9,
+      progress: 0.8,
+      cardCount: 40,
+      examDaysLeft: null,
+      tone: "collection3",
+      icon: "flask",
+    },
   ],
   exam: { name: "Anatomia I", daysLeft: 12, readinessPct: 78 },
 };

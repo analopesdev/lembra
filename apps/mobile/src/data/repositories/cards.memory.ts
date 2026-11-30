@@ -8,7 +8,16 @@ import {
 } from "@/domain/scheduling";
 import type { Card, CardWithState, Id } from "@/domain/types";
 
-import type { CardsRepository, OutboxEntry, ReviewInput, Subscribable, TodaySummary } from "./cards";
+import type {
+  CardListPage,
+  CardListQuery,
+  CardsRepository,
+  OutboxEntry,
+  ReviewInput,
+  ReviewRecord,
+  Subscribable,
+  TodaySummary,
+} from "./cards";
 
 import type { CardState } from "@/domain/scheduling";
 
@@ -75,7 +84,16 @@ export class InMemoryCardsRepository implements CardsRepository {
     return this.watch(() => {
       const act = this.active();
       const day = 86_400_000;
+      const groups = new Map<string, { active: number; retained: number }>();
+      for (const { card, state } of act) {
+        const g = groups.get(card.collectionId) ?? { active: 0, retained: 0 };
+        g.active += 1;
+        if (state.lastReview !== null && now.getTime() <= state.lastReview.getTime() + state.stability * day)
+          g.retained += 1;
+        groups.set(card.collectionId, g);
+      }
       return {
+        byCollection: [...groups.entries()].map(([collectionId, g]) => ({ collectionId, ...g })),
         activeCount: act.length,
         retainedCount: act.filter(
           ({ state }) =>
@@ -85,6 +103,7 @@ export class InMemoryCardsRepository implements CardsRepository {
           .filter(({ state }) => state.due.getTime() <= now.getTime())
           .map(({ card, state }) => ({
             id: card.id,
+            collectionId: card.collectionId,
             importance: card.importance,
             due: state.due,
             stability: state.stability,
@@ -92,6 +111,69 @@ export class InMemoryCardsRepository implements CardsRepository {
           })),
       };
     });
+  }
+
+  watchCards(query: CardListQuery): Subscribable<CardListPage> {
+    return this.watch(() => {
+      const all = [...this.cards.values()]
+        .filter((c) => c.collectionId === query.collectionId && !c.deletedAt)
+        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || (a.id < b.id ? 1 : -1));
+      return { items: all.slice(0, query.limit), hasMore: all.length > query.limit };
+    });
+  }
+
+  async softDeleteByCollection(collectionId: Id): Promise<number> {
+    const targets = [...this.cards.values()].filter((c) => c.collectionId === collectionId && !c.deletedAt);
+    if (targets.length === 0) return 0;
+    const now = this.deps.clock();
+    await this.commit(
+      targets.map((c) => ({ ...c, deletedAt: now, updatedAt: now })),
+      targets.map((c) => c.id),
+    );
+    return targets.length;
+  }
+
+  async getByPair(mainId: Id): Promise<Card | null> {
+    return [...this.cards.values()].find((c) => c.pairId === mainId && !c.deletedAt) ?? null;
+  }
+
+  async listAll(): Promise<readonly Card[]> {
+    return [...this.cards.values()].filter((c) => !c.deletedAt);
+  }
+
+  async listAllReviews(): Promise<readonly ReviewRecord[]> {
+    return [...this.reviews.entries()].flatMap(([cardId, events]) =>
+      events.map((e) => ({
+        id: e.id,
+        cardId,
+        at: e.at,
+        rating: e.rating,
+        retention: e.retention ?? null,
+        kind: e.kind ?? "review",
+      })),
+    );
+  }
+
+  async importReviews(records: readonly ReviewRecord[]): Promise<number> {
+    let inserted = 0;
+    for (const r of records) {
+      if (this.reviewIds.has(r.id)) continue;
+      const event: ReviewEvent = {
+        id: r.id,
+        at: r.at,
+        rating: r.rating,
+        kind: r.kind,
+        ...(r.retention ? { retention: r.retention } : {}),
+      };
+      this.reviews.set(r.cardId, [...(this.reviews.get(r.cardId) ?? []), event]);
+      this.reviewIds.add(r.id);
+      const id = this.deps.newId();
+      this.outbox.push({ id, entity: "review", entityId: r.id, op: "upsert", createdAt: this.deps.clock() });
+      this.outboxIds.add(id);
+      inserted++;
+    }
+    for (const l of [...this.listeners]) l();
+    return inserted;
   }
 
   async getState(cardId: Id): Promise<CardState | null> {
@@ -176,7 +258,7 @@ export class InMemoryCardsRepository implements CardsRepository {
     }
     for (const c of cards) {
       this.cards.set(c.id, c);
-      if (c.status === "active" && !this.states.has(c.id)) this.states.set(c.id, initialState(now));
+      if (c.status === "active" && !this.states.has(c.id)) this.states.set(c.id, initialState(c.createdAt));
     }
     for (const e of entries) {
       this.outbox.push(e);

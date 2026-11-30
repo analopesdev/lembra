@@ -1,31 +1,13 @@
-import {
-  Bell,
-  Bone,
-  Calendar,
-  Check,
-  ChevronRight,
-  FlaskConical,
-  Heart,
-  Minus,
-  Play,
-  Zap,
-} from "lucide-react-native";
+import { Bell, Calendar, Check, ChevronRight, Minus, Play, Zap } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
-import { Card, Icon, Num, ProgressBar, Ring, Text } from "@/shared/ui";
+import { CollectionGlyph, toneColors } from "@/features/collections";
+import { Avatar, Card, Icon, Num, ProgressBar, Ring, Text } from "@/shared/ui";
 import { radius, space } from "@/shared/ui/theme";
-import { useTheme, type Colors } from "@/shared/ui/useTheme";
+import { useTheme } from "@/shared/ui/useTheme";
 
-import type { CollectionCard, CollectionIcon, CollectionTone, TodayModel, WeekDay } from "./model";
-
-const TONE: Record<CollectionTone, { bg: keyof Colors; fg: keyof Colors }> = {
-  tint: { bg: "tint", fg: "onTint" },
-  collection2: { bg: "collection2", fg: "onCollection2" },
-  collection3: { bg: "collection3", fg: "onCollection3" },
-};
-
-const ICON = { bone: Bone, heart: Heart, flask: FlaskConical } as const;
+import type { CollectionCard, TodayModel, WeekDay } from "./model";
 
 type Props = {
   model: TodayModel;
@@ -33,6 +15,7 @@ type Props = {
   onSeeCollections?: () => void;
   onOpenCollection?: (id: string) => void;
   onOpenNotifications?: () => void;
+  onOpenProfile?: () => void;
 };
 
 function WeekStrip({ week }: { week: readonly WeekDay[] }) {
@@ -75,23 +58,22 @@ function WeekStrip({ week }: { week: readonly WeekDay[] }) {
 function CollectionTile({ item, onPress }: { item: CollectionCard; onPress?: () => void }) {
   const t = useTheme();
   const { t: tr } = useTranslation();
-  const tone = TONE[item.tone];
-  const glyph = ICON[item.icon as CollectionIcon];
+  const tone = toneColors(item.tone, t);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${item.name}, ${tr("today.dueToday", { count: item.dueToday })}`}
       onPress={onPress}
-      style={[styles.tile, { backgroundColor: t[tone.bg] }]}
+      style={[styles.tile, { backgroundColor: tone.bg }]}
     >
-      <View style={[styles.tileIcon, { backgroundColor: t.surface }]}>
-        <Icon icon={glyph} size={20} color={tone.fg} />
+      <View style={[styles.tileIcon, { backgroundColor: tone.well }]}>
+        <CollectionGlyph name={item.icon} size={20} color={tone.fg} />
       </View>
       <View style={styles.flex} />
       <Text variant="subtitulo" style={styles.tileName}>
         {item.name}
       </Text>
-      <Text variant="legenda" style={[styles.tileDue, { color: t[tone.fg] }]}>
+      <Text variant="legenda" style={[styles.tileDue, { color: tone.fg }]}>
         {tr("today.dueToday", { count: item.dueToday })}
       </Text>
       <ProgressBar value={item.progress} fill={tone.fg} track="surface" accessibilityLabel={item.name} />
@@ -105,22 +87,27 @@ export function TodayView({
   onSeeCollections,
   onOpenCollection,
   onOpenNotifications,
+  onOpenProfile,
 }: Props) {
   const t = useTheme();
   const { t: tr } = useTranslation();
-  const initial = model.userName.slice(0, 1).toUpperCase();
   const empty = model.dueCount === 0;
   return (
     <ScrollView style={{ backgroundColor: t.background }} contentContainerStyle={styles.content}>
       <View style={styles.header}>
-        <View style={[styles.avatar, { backgroundColor: t.tint }]}>
-          <Text variant="subtitulo" tone="onTint" style={styles.avatarText}>
-            {initial}
-          </Text>
-        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr("tabs.profile")}
+          onPress={onOpenProfile}
+          style={styles.avatar}
+        >
+          <Avatar seed={model.avatarSeed} size={44} />
+        </Pressable>
         <View style={styles.flex}>
           <Text variant="label" tone="textMuted" style={styles.greeting}>
-            {tr("today.greeting", { name: model.userName })}
+            {model.userName === ""
+              ? tr("today.greetingGuest")
+              : tr("today.greeting", { name: model.userName })}
           </Text>
           <Text variant="titulo">{tr("today.title")}</Text>
         </View>
@@ -202,6 +189,12 @@ export function TodayView({
         </View>
       </Pressable>
 
+      {!empty && model.caughtUpInDays !== null ? (
+        <Text variant="legenda" tone="textMuted" style={styles.caughtUp}>
+          {tr("today.caughtUpIn", { days: model.caughtUpInDays })}
+        </Text>
+      ) : null}
+
       {model.collections.length > 0 ? (
         <>
           <View style={styles.sectionHead}>
@@ -241,7 +234,9 @@ export function TodayView({
               {tr("today.exam", { name: model.exam.name })}
             </Text>
             <Text variant="legenda" tone="textMuted">
-              {tr("today.examLine", { days: model.exam.daysLeft, readiness: model.exam.readinessPct })}
+              {model.exam.readinessPct === null
+                ? tr("today.examLineShort", { count: model.exam.daysLeft })
+                : tr("today.examLine", { days: model.exam.daysLeft, readiness: model.exam.readinessPct })}
             </Text>
           </View>
           <Icon icon={ChevronRight} size={20} color="textMuted" />
@@ -255,8 +250,7 @@ const styles = StyleSheet.create({
   content: { paddingTop: 56, paddingHorizontal: space.xl, paddingBottom: 120, gap: space.lg },
   flex: { flex: 1 },
   header: { flexDirection: "row", alignItems: "center", gap: space.md },
-  avatar: { width: 44, height: 44, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  avatarText: { fontWeight: "800" },
+  avatar: { width: 44, height: 44, borderRadius: 22 },
   greeting: { fontWeight: "400" },
   bell: {
     width: 44,
@@ -302,6 +296,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   sessionSub: { opacity: 0.85 },
+  caughtUp: { textAlign: "center" },
   pill: { paddingVertical: 7, paddingHorizontal: 12, borderRadius: radius.pill },
   pillNum: { fontWeight: "600", lineHeight: 16 },
   sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },

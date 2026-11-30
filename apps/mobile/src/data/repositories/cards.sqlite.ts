@@ -1,4 +1,4 @@
-import { and, asc, count, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 
 import {
@@ -15,7 +15,16 @@ import type { Card, CardWithState, Id } from "@/domain/types";
 import { ChangeBus } from "../db/change-bus";
 import type { AppDb } from "../db/client";
 import { cardStates, cards, outbox, reviewLogs } from "../db/schema";
-import type { CardsRepository, OutboxEntry, ReviewInput, Subscribable, TodaySummary } from "./cards";
+import type {
+  CardListPage,
+  CardListQuery,
+  CardsRepository,
+  OutboxEntry,
+  ReviewInput,
+  ReviewRecord,
+  Subscribable,
+  TodaySummary,
+} from "./cards";
 import type { RepoDeps } from "./cards.memory";
 
 type CardRow = typeof cards.$inferSelect;
@@ -26,6 +35,11 @@ const toCard = (r: CardRow): Card => ({
   collectionId: r.collectionId,
   front: r.front,
   back: r.back,
+  frontDoc: r.frontDoc,
+  backDoc: r.backDoc,
+  kind: r.kind,
+  direction: r.direction,
+  pairId: r.pairId,
   tags: r.tags,
   importance: r.importance,
   status: r.status,
@@ -127,7 +141,7 @@ export class SqliteCardsRepository implements CardsRepository {
   watchToday(now: Date): Subscribable<TodaySummary> {
     return this.watch(["cards", "card_states"], async () => {
       // Contagens servidas só pelos índices (is_active, retained_until); vencidos pelo índice (is_active, due).
-      const [active, retained, dueRows] = await Promise.all([
+      const [active, retained, dueRows, perCollection] = await Promise.all([
         this.db.select({ n: count() }).from(cardStates).where(eq(cardStates.isActive, 1)),
         this.db
           .select({ n: count() })
@@ -136,6 +150,7 @@ export class SqliteCardsRepository implements CardsRepository {
         this.db
           .select({
             id: cardStates.cardId,
+            collectionId: cardStates.collectionId,
             importance: cardStates.importance,
             due: cardStates.due,
             stability: cardStates.stability,
@@ -143,8 +158,128 @@ export class SqliteCardsRepository implements CardsRepository {
           })
           .from(cardStates)
           .where(and(eq(cardStates.isActive, 1), lte(cardStates.due, now))),
+        this.db
+          .select({
+            collectionId: cardStates.collectionId,
+            active: count(),
+            retained: sql<number>`coalesce(sum(case when ${cardStates.retainedUntil} >= ${now.getTime()} then 1 else 0 end), 0)`,
+          })
+          .from(cardStates)
+          .where(eq(cardStates.isActive, 1))
+          .groupBy(cardStates.collectionId),
       ]);
-      return { activeCount: active[0]?.n ?? 0, retainedCount: retained[0]?.n ?? 0, dueRows };
+      return {
+        byCollection: perCollection.flatMap((r) =>
+          r.collectionId === null
+            ? []
+            : [{ collectionId: r.collectionId, active: r.active, retained: Number(r.retained) }],
+        ),
+        activeCount: active[0]?.n ?? 0,
+        retainedCount: retained[0]?.n ?? 0,
+        dueRows,
+      };
+    });
+  }
+
+  watchCards(query: CardListQuery): Subscribable<CardListPage> {
+    return this.watch(["cards"], async () => {
+      const rows = await this.db
+        .select()
+        .from(cards)
+        .where(and(eq(cards.collectionId, query.collectionId), isNull(cards.deletedAt)))
+        .orderBy(desc(cards.createdAt), desc(cards.id))
+        .limit(query.limit + 1);
+      return { items: rows.slice(0, query.limit).map(toCard), hasMore: rows.length > query.limit };
+    });
+  }
+
+  async softDeleteByCollection(collectionId: Id): Promise<number> {
+    const rows = await this.db
+      .select()
+      .from(cards)
+      .where(and(eq(cards.collectionId, collectionId), isNull(cards.deletedAt)));
+    if (rows.length === 0) return 0;
+    const now = this.deps.clock();
+    await this.write(
+      rows.map((r) => ({ ...toCard(r), deletedAt: now, updatedAt: now })),
+      new Set(rows.map((r) => r.id)),
+    );
+    return rows.length;
+  }
+
+  async getByPair(mainId: Id): Promise<Card | null> {
+    const [row] = await this.db
+      .select()
+      .from(cards)
+      .where(and(eq(cards.pairId, mainId), isNull(cards.deletedAt)))
+      .limit(1);
+    return row ? toCard(row) : null;
+  }
+
+  async listAll(): Promise<readonly Card[]> {
+    const rows = await this.db.select().from(cards).where(isNull(cards.deletedAt));
+    return rows.map(toCard);
+  }
+
+  async listAllReviews(): Promise<readonly ReviewRecord[]> {
+    const rows = await this.db.select().from(reviewLogs);
+    return rows.map((r) => ({
+      id: r.id,
+      cardId: r.cardId,
+      at: r.at,
+      rating: r.rating,
+      retention: r.retention,
+      kind: r.kind,
+    }));
+  }
+
+  importReviews(records: readonly ReviewRecord[]): Promise<number> {
+    return this.enqueue(async () => {
+      let inserted = 0;
+      for (let i = 0; i < records.length; i += CHUNK) {
+        const part = records.slice(i, i + CHUNK);
+        const existing = new Set(
+          (
+            await this.db
+              .select({ id: reviewLogs.id })
+              .from(reviewLogs)
+              .where(
+                inArray(
+                  reviewLogs.id,
+                  part.map((r) => r.id),
+                ),
+              )
+          ).map((r) => r.id),
+        );
+        const fresh = part.filter((r) => !existing.has(r.id));
+        if (fresh.length === 0) continue;
+        const now = this.deps.clock();
+        await this.db.batch([
+          this.db.insert(reviewLogs).values(
+            fresh.map((r) => ({
+              id: r.id,
+              cardId: r.cardId,
+              at: r.at,
+              rating: r.rating,
+              retention: r.retention,
+              kind: r.kind,
+            })),
+          ),
+          this.db.insert(outbox).values(
+            fresh.map((r) => ({
+              id: this.deps.newId(),
+              entity: "review",
+              entityId: r.id,
+              op: "upsert" as const,
+              payload: "{}",
+              createdAt: now,
+            })),
+          ),
+        ]);
+        inserted += fresh.length;
+      }
+      this.bus.emit(["review_logs", "outbox"]);
+      return inserted;
     });
   }
 
@@ -253,6 +388,7 @@ export class SqliteCardsRepository implements CardsRepository {
       scheduledDays: state.scheduledDays,
       lastReview: state.lastReview,
       isActive: row.isActive,
+      collectionId: row.collectionId,
       importance: row.importance,
       retainedUntil: row.retainedUntil === null ? null : new Date(row.retainedUntil),
     };
@@ -266,7 +402,8 @@ export class SqliteCardsRepository implements CardsRepository {
     const rows = await this.db.select().from(outbox).orderBy(asc(outbox.seq));
     return rows.map((r) => ({
       id: r.id,
-      entity: r.entity === "review" ? "review" : "card",
+      entity:
+        r.entity === "review" || r.entity === "collection" || r.entity === "settings" ? r.entity : "card",
       entityId: r.entityId,
       op: r.op,
       createdAt: r.createdAt,
@@ -299,6 +436,11 @@ export class SqliteCardsRepository implements CardsRepository {
                 collectionId: sqlExcluded("collection_id"),
                 front: sqlExcluded("front"),
                 back: sqlExcluded("back"),
+                frontDoc: sqlExcluded("front_doc"),
+                backDoc: sqlExcluded("back_doc"),
+                kind: sqlExcluded("kind"),
+                direction: sqlExcluded("direction"),
+                pairId: sqlExcluded("pair_id"),
                 tags: sqlExcluded("tags"),
                 importance: sqlExcluded("importance"),
                 status: sqlExcluded("status"),
@@ -313,21 +455,25 @@ export class SqliteCardsRepository implements CardsRepository {
         const withState = part.filter((c) => c.status === "active");
         const inactive = part.filter((c) => c.status !== "active").map((c) => c.id);
         if (withState.length > 0) {
-          const s = initialState(now);
           stmts.push(
             this.db
               .insert(cardStates)
               .values(
                 withState.map((c) => ({
                   cardId: c.id,
-                  ...s,
+                  ...initialState(c.createdAt),
                   isActive: c.deletedAt ? 0 : 1,
                   importance: c.importance,
+                  collectionId: c.collectionId,
                 })),
               )
               .onConflictDoUpdate({
                 target: cardStates.cardId,
-                set: { isActive: sqlExcluded("is_active"), importance: sqlExcluded("importance") },
+                set: {
+                  isActive: sqlExcluded("is_active"),
+                  importance: sqlExcluded("importance"),
+                  collectionId: sqlExcluded("collection_id"),
+                },
               }),
           );
         }

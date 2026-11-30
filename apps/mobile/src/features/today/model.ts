@@ -5,26 +5,28 @@ export interface WeekDay {
   readonly status: WeekDayStatus;
 }
 
-export type CollectionTone = "tint" | "collection2" | "collection3";
-export type CollectionIcon = "bone" | "heart" | "flask";
+import type { CollectionIconName, CollectionTone } from "@/domain/types";
 
 export interface CollectionCard {
   readonly id: string;
   readonly name: string;
   readonly dueToday: number;
   readonly progress: number;
+  readonly cardCount: number;
+  readonly examDaysLeft: number | null;
   readonly tone: CollectionTone;
-  readonly icon: CollectionIcon;
+  readonly icon: CollectionIconName;
 }
 
 export interface ExamBanner {
   readonly name: string;
   readonly daysLeft: number;
-  readonly readinessPct: number;
+  readonly readinessPct: number | null;
 }
 
 export interface TodayModel {
   readonly userName: string;
+  readonly avatarSeed: string;
   readonly memoryRetained: number;
   readonly memoryRatio: number;
   readonly streakDays: number | null;
