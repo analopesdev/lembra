@@ -234,8 +234,11 @@
       "math": "Fórmula",
       "image": "Imagem",
       "audio": "Áudio",
-      "remove": "Remover {{name}}"
-    }
+      "remove": "Remover {{name}}",
+      "size": "{{count}} KB"
+    },
+    "saveCard": "Salvar card",
+    "createAnother": "Criar outro"
   },
   "feedback": {
     "title": "Fale com a gente",

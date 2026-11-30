@@ -1,84 +1,82 @@
-import { Mic, X } from "lucide-react-native";
-import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Image as ImageIcon, Mic, X } from "lucide-react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { ContentDoc } from "@/domain/card/content";
 import { Icon, Text } from "@/shared/ui";
 import { radius, space } from "@/shared/ui/theme";
 import { useTheme } from "@/shared/ui/useTheme";
 
-type Item = { id: string; kind: "image" | "audio" | "video"; uri: string | null };
+export type MediaInfo = { uri: string; bytes: number };
 
 type Props = {
   doc: ContentDoc | null;
-  uris: Record<string, string>;
+  media: Record<string, MediaInfo>;
   onRemove: (mediaId: string) => void;
 };
 
-export function MediaStrip({ doc, uris, onRemove }: Props) {
+export function MediaStrip({ doc, media, onRemove }: Props) {
   const t = useTheme();
   const { t: tr } = useTranslation();
-  const items: Item[] = (doc?.content ?? []).flatMap((b) =>
+  const items = (doc?.content ?? []).flatMap((b) =>
     b.type === "image" || b.type === "audio" || b.type === "video"
-      ? [{ id: b.attrs.mediaId, kind: b.type, uri: uris[b.attrs.mediaId] ?? null }]
+      ? [{ id: b.attrs.mediaId, kind: b.type }]
       : [],
   );
   if (items.length === 0) return null;
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={styles.row}
-      style={[styles.strip, { borderTopColor: t.border }]}
-    >
+    <View style={styles.list}>
       {items.map((item) => {
-        const name = item.kind === "image" ? tr("card.tools.image") : tr("card.tools.audio");
+        const image = item.kind === "image";
+        const name = image ? tr("card.tools.image") : tr("card.tools.audio");
+        const info = media[item.id];
         return (
-          <View key={item.id} style={styles.item}>
-            {item.kind === "image" && item.uri ? (
-              <Image source={{ uri: item.uri }} style={styles.thumb} accessibilityLabel={name} />
+          <View key={item.id} style={[styles.item, { borderColor: t.border, backgroundColor: t.background }]}>
+            {image && info ? (
+              <Image source={{ uri: info.uri }} style={styles.thumb} accessibilityLabel={name} />
             ) : (
-              <View
-                accessible
-                accessibilityLabel={name}
-                style={[styles.thumb, styles.audio, { backgroundColor: t.tint }]}
-              >
-                <Icon icon={Mic} size={22} color="onTint" />
-                <Text variant="legenda" tone="onTint">
-                  {name}
-                </Text>
+              <View style={[styles.thumb, styles.center, { backgroundColor: t.tint }]}>
+                <Icon icon={image ? ImageIcon : Mic} size={22} color="onTint" />
               </View>
             )}
+            <View style={styles.text}>
+              <Text variant="label" style={styles.name}>
+                {name}
+              </Text>
+              {info ? (
+                <Text variant="legenda" tone="textMuted">
+                  {tr("card.tools.size", { count: Math.max(1, Math.round(info.bytes / 1024)) })}
+                </Text>
+              ) : null}
+            </View>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={tr("card.tools.remove", { name })}
               hitSlop={8}
               onPress={() => onRemove(item.id)}
-              style={[styles.remove, { backgroundColor: t.text }]}
+              style={[styles.remove, { backgroundColor: t.surfaceMuted }]}
             >
-              <Icon icon={X} size={14} strokeWidth={2.6} color="background" />
+              <Icon icon={X} size={16} color="textMuted" />
             </Pressable>
           </View>
         );
       })}
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  strip: { borderTopWidth: 1, flexGrow: 0 },
-  row: { gap: space.sm, padding: space.sm },
-  item: { position: "relative" },
-  thumb: { width: 88, height: 88, borderRadius: radius.sm },
-  audio: { alignItems: "center", justifyContent: "center", gap: 4 },
-  remove: {
-    position: "absolute",
-    top: 4,
-    right: 4,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+  list: { gap: space.sm, paddingHorizontal: space.md, paddingBottom: space.md },
+  item: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    gap: 14,
+    padding: 10,
+    borderWidth: 1,
+    borderRadius: radius.md,
   },
+  thumb: { width: 52, height: 52, borderRadius: radius.sm },
+  center: { alignItems: "center", justifyContent: "center" },
+  text: { flex: 1, gap: 2 },
+  name: { fontWeight: "700" },
+  remove: { width: 32, height: 32, borderRadius: 10, alignItems: "center", justifyContent: "center" },
 });
