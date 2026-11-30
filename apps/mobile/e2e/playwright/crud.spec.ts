@@ -40,7 +40,7 @@ test("CRUD de coleções e cards pela interface, com o SQLite real", async ({ pa
   await editor(0).fill("Qual o principal flexor do cotovelo?");
   await editor(1).fill("Braquial");
   await page.getByRole("radio", { name: "Alta" }).click();
-  await page.getByRole("button", { name: "Salvar", exact: true }).click();
+  await page.getByRole("button", { name: "Salvar card" }).click();
 
   await expect(page.getByRole("button", { name: "Qual o principal flexor do cotovelo?" })).toBeVisible();
 
@@ -50,7 +50,7 @@ test("CRUD de coleções e cards pela interface, com o SQLite real", async ({ pa
   await editor(0).fill("Qual músculo flexiona o cotovelo?");
   await page.getByRole("button", { name: "Suspender" }).click();
   await expect(page.getByText("Este card está suspenso e não entra nas revisões.")).toBeVisible();
-  await page.getByRole("button", { name: "Salvar", exact: true }).click();
+  await page.getByRole("button", { name: "Salvar card" }).click();
 
   await expect(page.getByRole("button", { name: "Qual músculo flexiona o cotovelo?" })).toBeVisible();
   await expect(page.getByText("Suspenso")).toBeVisible();

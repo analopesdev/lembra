@@ -1,4 +1,4 @@
-import { Bold, Image as ImageIcon, Italic, List, Mic, Sigma } from "lucide-react-native";
+import { Bold, Image as ImageIcon, Italic, List, Mic, Sigma, type LucideIcon } from "lucide-react-native";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -30,6 +30,23 @@ export function ToolButton({
       style={[styles.tool, active && { backgroundColor: t.tint }, disabled && { opacity: 0.4 }]}
     >
       {children}
+    </Pressable>
+  );
+}
+
+function MediaButton({ icon, label, onPress }: { icon: LucideIcon; label: string; onPress: () => void }) {
+  const t = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={[styles.media, { backgroundColor: t.tint }]}
+    >
+      <Icon icon={icon} size={16} color="onTint" />
+      <Text variant="legenda" tone="onTint" style={styles.mediaText}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -72,16 +89,8 @@ export function FormatToolbar({
         <Icon icon={Sigma} size={18} />
       </ToolButton>
       <View style={styles.flex} />
-      {onImage ? (
-        <ToolButton label={tr("card.tools.image")} onPress={onImage}>
-          <Icon icon={ImageIcon} size={18} />
-        </ToolButton>
-      ) : null}
-      {onAudio ? (
-        <ToolButton label={tr("card.tools.audio")} onPress={onAudio}>
-          <Icon icon={Mic} size={18} />
-        </ToolButton>
-      ) : null}
+      {onImage ? <MediaButton icon={ImageIcon} label={tr("card.tools.image")} onPress={onImage} /> : null}
+      {onAudio ? <MediaButton icon={Mic} label={tr("card.tools.audio")} onPress={onAudio} /> : null}
     </View>
   );
 }
@@ -139,7 +148,16 @@ export const editorStyles = StyleSheet.create({
     paddingVertical: 6,
     borderTopWidth: 1,
   },
-  tool: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  media: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    height: 34,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+  },
+  mediaText: { fontWeight: "700" },
+  tool: { width: 34, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center" },
 });
 
 const styles = editorStyles;
