@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 
 import {
+  appendText,
   fromEditorJson,
   fromPlainText,
   serializeContent,
@@ -85,6 +86,13 @@ function RichEditorInner({
         onBold={() => editor.toggleBold()}
         onItalic={() => editor.toggleItalic()}
         onList={() => editor.toggleBulletList()}
+        onMath={() =>
+          void editor
+            .getJSON()
+            .then((json) =>
+              editor.setContent(appendText(json, "$x^2$") as Parameters<typeof editor.setContent>[0]),
+            )
+        }
         onImage={onImage}
         onAudio={onAudio}
       />

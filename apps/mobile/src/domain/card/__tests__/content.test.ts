@@ -226,3 +226,32 @@ describe("ponte com o editor (TipTap)", () => {
     ).toBe(true);
   });
 });
+
+describe("fórmula entre cifrões", () => {
+  const editorDoc = (text: string) => ({
+    type: "doc",
+    content: [{ type: "paragraph", content: [{ type: "text", text }] }],
+  });
+
+  it("$...$ vira nó de fórmula e volta a ser $...$ no editor", () => {
+    const doc = fromEditorJson(editorDoc("Energia $E=mc^2$ e $x$."));
+    expect(doc?.content[0]).toEqual({
+      type: "paragraph",
+      content: [
+        { type: "text", text: "Energia " },
+        { type: "math", attrs: { latex: "E=mc^2" } },
+        { type: "text", text: " e " },
+        { type: "math", attrs: { latex: "x" } },
+        { type: "text", text: "." },
+      ],
+    });
+    expect(doc && fromEditorJson(toEditorJson(doc))).toEqual(doc);
+    expect(doc && hasFormatting(doc)).toBe(true);
+  });
+
+  it("valores em reais não viram fórmula", () => {
+    const doc = fromEditorJson(editorDoc("De R$ 5 a R$ 10"));
+    expect(doc && hasFormatting(doc)).toBe(false);
+    expect(doc && toPlainText(doc)).toBe("De R$ 5 a R$ 10");
+  });
+});

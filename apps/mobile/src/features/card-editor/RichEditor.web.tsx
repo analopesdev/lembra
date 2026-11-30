@@ -13,6 +13,8 @@ import type { RichEditorProps, RichValue } from "./richTypes";
 
 export type { RichValue };
 
+const MATH_TEMPLATE = "$x^2$";
+
 function RichEditorInner({
   label,
   initialDoc,
@@ -77,6 +79,7 @@ function RichEditorInner({
         onBold={() => editor?.chain().focus().toggleBold().run()}
         onItalic={() => editor?.chain().focus().toggleItalic().run()}
         onList={() => editor?.chain().focus().toggleBulletList().run()}
+        onMath={() => editor?.chain().focus().insertContent(MATH_TEMPLATE).run()}
         onImage={onImage}
         onAudio={onAudio}
       />
