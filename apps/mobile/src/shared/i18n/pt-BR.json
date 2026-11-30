@@ -238,7 +238,8 @@
       "size": "{{count}} KB"
     },
     "saveCard": "Salvar card",
-    "createAnother": "Criar outro"
+    "createAnother": "Criar outro",
+    "editorPlaceholder": "Escreva aqui…"
   },
   "feedback": {
     "title": "Fale com a gente",
