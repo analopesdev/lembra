@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 
+import { InMemoryStudyDaysRepository } from "@/data/repositories/study-days.memory";
 import { InMemoryCardsRepository } from "@/data/repositories/cards.memory";
 import { InMemoryCollectionsRepository } from "@/data/repositories/collections.memory";
 import { InMemorySettingsRepository } from "@/data/repositories/settings.memory";
@@ -38,6 +39,7 @@ beforeEach(async () => {
   world.cards = new InMemoryCardsRepository(deps);
   world.collections = new InMemoryCollectionsRepository(deps);
   world.settings = new InMemorySettingsRepository(deps);
+  Object.assign(world, { studyDays: new InMemoryStudyDaysRepository() });
   await world.settings.save(defaultSettings(mockNow));
   await world.collections.save(makeCollection(1, { id: "col-1", name: "Anatomia" }));
   await world.cards.saveMany([makeCard(1), makeCard(2)]);

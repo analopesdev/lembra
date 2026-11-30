@@ -17,6 +17,8 @@ jest.mock("@/data/container", () => {
   const { InMemoryCollectionsRepository: Collections } = jest.requireActual(
     "@/data/repositories/collections.memory",
   );
+  const { InMemoryStudyDaysRepository: Days } = jest.requireActual("@/data/repositories/study-days.memory");
+  const studyDays = new Days();
   const { defaultParams: params } = jest.requireActual("@/domain/scheduling");
   const now = () => new Date("2026-03-10T13:00:00Z");
   const deps = { clock: now, newId: () => Math.random().toString(36), fsrs: params() };
@@ -25,7 +27,14 @@ jest.mock("@/data/container", () => {
   let n = 0;
   return {
     getContainer: () =>
-      Promise.resolve({ cards, collections, settings: mockState.settings, now, newId: () => `seed-${n++}` }),
+      Promise.resolve({
+        cards,
+        collections,
+        studyDays,
+        settings: mockState.settings,
+        now,
+        newId: () => `seed-${n++}`,
+      }),
   };
 });
 

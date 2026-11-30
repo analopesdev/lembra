@@ -47,6 +47,7 @@ type Props = {
   onAvatarSeed: (seed: string) => void;
   retainedCount: number;
   streakDays: number | null;
+  freezesLeft: number | null;
   version: string;
   backup: {
     busy: boolean;
@@ -232,7 +233,7 @@ export function ProfileView(p: Props) {
       <View style={styles.stats}>
         <Stat value={p.streakDays ?? "—"} label={tr("profile.streakStat")} />
         <Stat value={p.retainedCount} label={tr("profile.retainedStat")} />
-        <Stat value={p.offWeekdays.length} label={tr("profile.freeDaysStat")} />
+        <Stat value={p.freezesLeft ?? "—"} label={tr("profile.freeDaysStat")} />
       </View>
 
       <Section title={tr("profile.study")}>

@@ -74,6 +74,7 @@ export function ProfileScreen({ onBack }: Props) {
       }}
       retainedCount={memory}
       streakDays={today.streakDays}
+      freezesLeft={today.freezesLeft}
       version={Constants.expoConfig?.version ?? "1.0.0"}
       onBack={onBack}
     />

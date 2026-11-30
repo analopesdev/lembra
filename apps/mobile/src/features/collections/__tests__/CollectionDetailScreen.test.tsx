@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 
+import { InMemoryStudyDaysRepository } from "@/data/repositories/study-days.memory";
 import { InMemoryCardsRepository } from "@/data/repositories/cards.memory";
 import { makeCard } from "@/data/repositories/cards.contract";
 import { InMemoryCollectionsRepository } from "@/data/repositories/collections.memory";
@@ -19,12 +20,14 @@ const mockState: {
   collections: null,
   settings: null,
 };
+const mockStudyDays = () => new InMemoryStudyDaysRepository();
 jest.mock("@/data/container", () => ({
   getContainer: () =>
     Promise.resolve({
       cards: mockState.cards,
       collections: mockState.collections,
       settings: mockState.settings,
+      studyDays: mockStudyDays(),
       now: () => new Date("2026-03-10T13:00:00Z"),
     }),
 }));

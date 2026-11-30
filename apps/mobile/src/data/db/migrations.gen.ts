@@ -50,5 +50,8 @@ export const MIGRATIONS: readonly (readonly string[])[] = [
   ],
   [
     "CREATE TABLE `media` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`kind` text NOT NULL,\n\t`mime` text NOT NULL,\n\t`local_path` text NOT NULL,\n\t`byte_size` integer NOT NULL,\n\t`uploaded_at` integer,\n\t`created_at` integer NOT NULL\n);"
+  ],
+  [
+    "CREATE TABLE `study_days` (\n\t`day` text PRIMARY KEY NOT NULL,\n\t`planned_ids` text NOT NULL,\n\t`created_at` integer NOT NULL\n);"
   ]
 ];

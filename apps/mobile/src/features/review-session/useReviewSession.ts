@@ -16,6 +16,7 @@ import {
   type SessionState,
 } from "@/domain/session/review-flow";
 import { DEFAULT_DAILY_MINUTES, DEFAULT_NEW_CARDS_PER_DAY } from "@/domain/settings/settings";
+import { studyDayOf } from "@/domain/study-day/study-day";
 import type { Card } from "@/domain/types";
 import { cryptoRandomBytes, uuidv7 } from "@/shared/lib/uuidv7";
 
@@ -79,6 +80,9 @@ export function useReviewSession(reloadSignal = 0): ReviewSession {
         params: defaultParams(),
         newCardsLeftToday: saved?.newCardsPerDay ?? DEFAULT_NEW_CARDS_PER_DAY,
       });
+      void c.studyDays
+        .ensurePlan(studyDayOf(c.now(), Intl.DateTimeFormat().resolvedOptions().timeZone), ids, c.now())
+        .catch(() => undefined);
       setContainer(c);
       setTotal(ids.length);
       setMemory({ before: summary.retainedCount, after: summary.retainedCount });

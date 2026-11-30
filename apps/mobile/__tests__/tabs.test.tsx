@@ -13,6 +13,7 @@ jest.mock("@/data/container", () => {
   const { InMemoryCardsRepository } = jest.requireActual("@/data/repositories/cards.memory");
   const { InMemoryCollectionsRepository } = jest.requireActual("@/data/repositories/collections.memory");
   const { InMemorySettingsRepository } = jest.requireActual("@/data/repositories/settings.memory");
+  const { InMemoryStudyDaysRepository } = jest.requireActual("@/data/repositories/study-days.memory");
   const { defaultSettings } = jest.requireActual("@/domain/settings/settings");
   const { defaultParams } = jest.requireActual("@/domain/scheduling");
   const now = () => new Date("2026-03-10T10:00:00Z");
@@ -25,6 +26,7 @@ jest.mock("@/data/container", () => {
       cards: new InMemoryCardsRepository(deps),
       collections: new InMemoryCollectionsRepository(deps),
       settings,
+      studyDays: new InMemoryStudyDaysRepository(),
       now,
     };
   };

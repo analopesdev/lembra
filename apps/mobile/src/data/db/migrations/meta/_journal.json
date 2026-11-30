@@ -78,6 +78,13 @@
       "when": 1795565041777,
       "tag": "0010_media",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1795868388689,
+      "tag": "0011_study_days",
+      "breakpoints": true
     }
   ]
 }

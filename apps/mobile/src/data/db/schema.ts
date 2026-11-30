@@ -113,6 +113,12 @@ export const media = sqliteTable("media", {
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
 });
 
+export const studyDays = sqliteTable("study_days", {
+  day: text("day").primaryKey(),
+  plannedIds: text("planned_ids", { mode: "json" }).$type<string[]>().notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+});
+
 // Outbox (ADR-0008): gravada na mesma transação que a mudança.
 export const outbox = sqliteTable("outbox", {
   seq: integer("seq").primaryKey({ autoIncrement: true }),
