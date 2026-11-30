@@ -23,6 +23,8 @@ func TestLoad(t *testing.T) {
 			S3Endpoint: "http://127.0.0.1:9000", S3Region: "us-east-1", S3Bucket: "lembra",
 			S3AccessKey: "lembra", S3SecretKey: "lembra-secret", S3PathStyle: true,
 			LocalUserID: "01900000-0000-7000-8000-000000000001",
+			AuthSecret:  "local-development-only-secret-00000000",
+			DatabaseURL: "postgres://lembra:lembra@localhost:5433/lembra?sslmode=disable",
 		}, false},
 		{"valores", map[string]string{"LEMBRA_ENV": "prod", "LEMBRA_HTTP_ADDR": ":9", "LEMBRA_LOG_LEVEL": "DEBUG", "LEMBRA_DATABASE_URL": "x"},
 			config.Config{Env: "prod", HTTPAddr: ":9", LogLevel: slog.LevelDebug, DatabaseURL: "x", S3PathStyle: true}, false},

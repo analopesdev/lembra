@@ -39,7 +39,28 @@ jobs:
       - name: Build
         run: make build
 
-  # Integração com testcontainers (Postgres, MinIO) entra na Etapa 3.
-  # test-int:
-  #   needs: check
-  #   steps: [... make test-int]
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: lembra
+          POSTGRES_PASSWORD: lembra
+          POSTGRES_DB: lembra
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U lembra" --health-interval 5s --health-timeout 3s --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: Testes de integração
+        env:
+          LEMBRA_TEST_DATABASE_URL: postgres://lembra:lembra@localhost:5432/lembra?sslmode=disable
+        run: make test-int
