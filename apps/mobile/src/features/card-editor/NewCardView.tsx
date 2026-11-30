@@ -99,9 +99,6 @@ export function NewCardView(p: Props) {
               );
             })}
           </View>
-          <Text variant="legenda" tone="textMuted">
-            {tr(`card.typeHints.${p.kind}`)}
-          </Text>
         </View>
 
         {p.kind === "cloze" ? (
