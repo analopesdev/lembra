@@ -1,12 +1,17 @@
+import { useMemo } from "react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { SvgXml } from "react-native-svg";
 import { Image, StyleSheet, View, type TextStyle } from "react-native";
 
 import { getContainer } from "@/data/container";
 import { parseContent, type ContentDoc } from "@/domain/card/content";
 import { CLOZE_PLACEHOLDER } from "@/domain/card/kind";
 import { Text, type Variant } from "@/shared/ui";
+import { textStyle } from "@/shared/ui/Text";
 import { useTheme } from "@/shared/ui/useTheme";
+
+import { mathSvg } from "./mathSvg";
 
 type Props = {
   doc: string | null;
@@ -19,6 +24,26 @@ type Props = {
 export type ClozeMode = "hide" | "reveal";
 
 type Inline = NonNullable<Extract<ContentDoc["content"][number], { type: "paragraph" }>["content"]>[number];
+
+function Formula({ latex, variant, style }: { latex: string; variant: Variant; style?: TextStyle }) {
+  const t = useTheme();
+  const base = textStyle(variant);
+  const size = style?.fontSize ?? base.fontSize ?? 16;
+  const color = typeof style?.color === "string" ? style.color : t.text;
+  const svg = useMemo(() => mathSvg(latex, size, color), [latex, size, color]);
+  if (!svg) {
+    return (
+      <Text variant={variant} style={[style, styles.mono]}>
+        {latex}
+      </Text>
+    );
+  }
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel={latex}>
+      <SvgXml xml={svg.xml} width={svg.width} height={svg.height} />
+    </View>
+  );
+}
 
 function Runs({
   nodes,
@@ -33,8 +58,11 @@ function Runs({
 }) {
   const t = useTheme();
   const { t: tr } = useTranslation();
+  const hasMath = nodes.some((n) => n.type === "math");
+  const Wrapper = hasMath ? View : Text;
+  const wrapperProps = hasMath ? { style: styles.mathRow } : { variant, style };
   return (
-    <Text variant={variant} style={style}>
+    <Wrapper {...wrapperProps}>
       {nodes.map((n, i) => {
         if (n.type === "text") {
           const marks = n.marks ?? [];
@@ -51,11 +79,7 @@ function Runs({
           );
         }
         if (n.type === "math") {
-          return (
-            <Text key={i} variant={variant} style={[style, styles.mono]}>
-              {n.attrs.latex}
-            </Text>
-          );
+          return <Formula key={i} latex={n.attrs.latex} variant={variant} style={style} />;
         }
         const hidden = cloze === "hide";
         return (
@@ -69,7 +93,7 @@ function Runs({
           </Text>
         );
       })}
-    </Text>
+    </Wrapper>
   );
 }
 
@@ -153,6 +177,7 @@ function AttachedMedia({ id, kind }: { id: string; kind: "image" | "audio" | "vi
 }
 
 const styles = StyleSheet.create({
+  mathRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center" },
   stack: { gap: 8 },
   list: { gap: 4 },
   item: { flexDirection: "row", gap: 8 },

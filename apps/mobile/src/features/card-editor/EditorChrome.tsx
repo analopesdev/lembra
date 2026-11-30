@@ -41,6 +41,7 @@ export function FormatToolbar({
   onBold,
   onItalic,
   onList,
+  onMath,
   onImage,
   onAudio,
 }: {
@@ -50,6 +51,7 @@ export function FormatToolbar({
   onBold: () => void;
   onItalic: () => void;
   onList: () => void;
+  onMath: () => void;
   onImage?: () => void;
   onAudio?: () => void;
 }) {
@@ -66,7 +68,7 @@ export function FormatToolbar({
       <ToolButton label={tr("card.tools.list")} active={list} onPress={onList}>
         <Icon icon={List} size={18} />
       </ToolButton>
-      <ToolButton label={`${tr("card.tools.math")}, ${tr("add.soon")}`} disabled>
+      <ToolButton label={tr("card.tools.math")} onPress={onMath}>
         <Icon icon={Sigma} size={18} />
       </ToolButton>
       <View style={styles.flex} />

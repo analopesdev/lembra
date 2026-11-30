@@ -235,6 +235,21 @@ function cleanMarks(raw: unknown): z.infer<typeof mark>[] | undefined {
   return out.length === 0 ? undefined : out;
 }
 
+const MATH_SYNTAX = /\$([^\s$](?:[^$\n]*[^\s$])?)\$/g;
+
+function splitMath(node: z.infer<typeof text>): z.infer<typeof inline>[] {
+  const out: z.infer<typeof inline>[] = [];
+  let last = 0;
+  for (const m of node.text.matchAll(MATH_SYNTAX)) {
+    const start = m.index ?? 0;
+    if (start > last) out.push({ ...node, text: node.text.slice(last, start) });
+    out.push({ type: "math", attrs: { latex: m[1] ?? "" } });
+    last = start + m[0].length;
+  }
+  if (last < node.text.length) out.push({ ...node, text: node.text.slice(last) });
+  return out;
+}
+
 function cleanInline(raw: unknown): z.infer<typeof text>[] {
   if (!Array.isArray(raw)) return [];
   const out: z.infer<typeof text>[] = [];
@@ -250,7 +265,7 @@ function cleanInline(raw: unknown): z.infer<typeof text>[] {
 }
 
 function cleanParagraph(raw: Loose): z.infer<typeof paragraph> {
-  const content = cleanInline(raw.content);
+  const content = cleanInline(raw.content).flatMap(splitMath);
   return { type: "paragraph", ...(content.length === 0 ? {} : { content }) };
 }
 
@@ -293,21 +308,39 @@ export function fromEditorJson(raw: unknown): ContentDoc | null {
   return parsed.success ? parsed.data : null;
 }
 
+function editorInline(n: z.infer<typeof inline>): unknown {
+  if (n.type === "math") return { type: "text", text: `$${n.attrs.latex}$` };
+  if (n.type !== "text" || !n.marks) return n;
+  return {
+    ...n,
+    marks: n.marks.map((m) => (m.type === "color" ? { type: "textStyle", attrs: m.attrs } : m)),
+  };
+}
+
+function editorBlock(b: Block): unknown {
+  if (b.type === "paragraph") return { ...b, content: (b.content ?? []).map(editorInline) };
+  if (b.type === "bulletList" || b.type === "orderedList") {
+    return { ...b, content: b.content.map((item) => ({ ...item, content: item.content.map(editorBlock) })) };
+  }
+  return b;
+}
+
 export function toEditorJson(doc: ContentDoc): { type: "doc"; content: unknown[] } {
-  const content = doc.content.map((b) => {
-    if (b.type !== "paragraph") return b;
-    return {
-      ...b,
-      content: (b.content ?? []).map((n) => {
-        if (n.type !== "text" || !n.marks) return n;
-        return {
-          ...n,
-          marks: n.marks.map((m) => (m.type === "color" ? { type: "textStyle", attrs: m.attrs } : m)),
-        };
-      }),
-    };
-  });
-  return { type: "doc", content };
+  return { type: "doc", content: doc.content.map(editorBlock) };
+}
+
+export function appendText(editorJson: unknown, value: string): { type: "doc"; content: unknown[] } {
+  const root = (editorJson ?? {}) as Loose;
+  const blocks = Array.isArray(root.content) ? [...(root.content as Loose[])] : [];
+  const node = { type: "text", text: value };
+  const last = blocks.at(-1);
+  if (last?.type === "paragraph") {
+    const inner = Array.isArray(last.content) ? (last.content as unknown[]) : [];
+    blocks[blocks.length - 1] = { ...last, content: [...inner, node] };
+  } else {
+    blocks.push({ type: "paragraph", content: [node] });
+  }
+  return { type: "doc", content: blocks };
 }
 
 export function hasFormatting(doc: ContentDoc): boolean {
