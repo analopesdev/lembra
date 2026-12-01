@@ -56,7 +56,7 @@ type Props = {
     onExportCsv: () => void;
     onImport: () => void;
   };
-  onBack: () => void;
+  onBack?: () => void;
   account: { email: string; name: string } | null;
   onSignIn: () => void;
   onSignOut: () => void;
@@ -202,14 +202,18 @@ export function ProfileView(p: Props) {
     <ScrollView style={{ backgroundColor: t.background }} contentContainerStyle={styles.content}>
       <Stagger>
         <View style={styles.header}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={tr("profile.back")}
-            onPress={p.onBack}
-            style={[styles.back, { borderColor: t.border, backgroundColor: t.surface }]}
-          >
-            <Icon icon={ChevronLeft} size={20} strokeWidth={2.2} />
-          </Pressable>
+          {p.onBack ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={tr("profile.back")}
+              onPress={p.onBack}
+              style={[styles.back, { borderColor: t.border, backgroundColor: t.surface }]}
+            >
+              <Icon icon={ChevronLeft} size={20} strokeWidth={2.2} />
+            </Pressable>
+          ) : (
+            <View style={styles.spacer} />
+          )}
           <Text variant="titulo" accessibilityRole="header" style={styles.title}>
             {tr("profile.title")}
           </Text>

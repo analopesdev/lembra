@@ -8,7 +8,6 @@ import { Animated, Pressable, StyleSheet, View } from "react-native";
 import { useGlassNav } from "@/shared/lib/glassNav";
 
 import { Icon } from "./Icon";
-import { space } from "./theme";
 import { Text } from "./Text";
 import { useTheme, useThemeName } from "./useTheme";
 
@@ -84,7 +83,6 @@ function AddButton({ label, onPress }: { label: string; onPress: () => void }) {
   );
 }
 
-/** Barra flutuante de 68 px: aba ativa em pílula `tint` com ícone + rótulo; "+" central em `button`. */
 export function BottomNav({ items, active, onSelect, onAdd, addLabel }: Props) {
   const t = useTheme();
   const glass = useGlassNav();
@@ -99,16 +97,14 @@ export function BottomNav({ items, active, onSelect, onAdd, addLabel }: Props) {
         accessibilityLabel={item.label}
         accessibilityState={{ selected: on }}
         onPress={() => onSelect(item.key)}
-        style={[styles.tab, on && { backgroundColor: t.tint }]}
+        style={styles.tab}
       >
         <TabIcon on={on}>
-          <Icon icon={item.icon} size={22} color={on ? "onTint" : "textMuted"} />
+          <Icon icon={item.icon} size={24} color={on ? "link" : "textMuted"} />
         </TabIcon>
-        {on ? (
-          <Text variant="label" tone="onTint">
-            {item.label}
-          </Text>
-        ) : null}
+        <Text variant="legenda" tone={on ? "link" : "textMuted"} style={styles.tabLabel}>
+          {item.label}
+        </Text>
       </Pressable>
     );
   };
@@ -135,32 +131,32 @@ export function BottomNav({ items, active, onSelect, onAdd, addLabel }: Props) {
 }
 
 const styles = StyleSheet.create({
-  addFill: { borderRadius: 26 },
-  glass: { borderRadius: 34 },
+  addFill: { borderRadius: 20 },
+  glass: { borderTopLeftRadius: 24, borderTopRightRadius: 24 },
   bar: {
     position: "absolute",
-    left: space.lg,
-    right: space.lg,
-    bottom: space["2xl"],
-    height: 68,
-    borderRadius: 34,
-    borderWidth: 1,
-    overflow: "hidden",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 84,
+    borderTopWidth: 1,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 10,
-  },
-  tab: {
-    minHeight: 44,
-    minWidth: 44,
-    borderRadius: 26,
+    alignItems: "flex-start",
+    justifyContent: "space-around",
     paddingHorizontal: 14,
-    paddingVertical: 10,
-    flexDirection: "row",
+    paddingTop: 10,
+  },
+  tab: { minHeight: 48, minWidth: 64, alignItems: "center", gap: 3, paddingVertical: 4 },
+  tabLabel: { fontWeight: "700" },
+  add: {
+    width: 56,
+    height: 56,
+    borderRadius: 20,
+    marginTop: -26,
     alignItems: "center",
     justifyContent: "center",
-    gap: 6,
+    overflow: "hidden",
   },
-  add: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center" },
 });

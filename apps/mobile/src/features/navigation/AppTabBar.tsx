@@ -1,4 +1,4 @@
-import { ChartColumn, CircleHelp, Copy, House } from "lucide-react-native";
+import { Folder, House, User } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -8,14 +8,12 @@ import { BottomNav, type NavItem } from "@/shared/ui";
 const ROUTE_TO_KEY: Record<string, string> = {
   index: "hoje",
   colecoes: "colecoes",
-  quizzes: "quizzes",
-  progresso: "progresso",
+  perfil: "perfil",
 };
 const KEY_TO_ROUTE: Record<string, string> = {
   hoje: "index",
   colecoes: "colecoes",
-  quizzes: "quizzes",
-  progresso: "progresso",
+  perfil: "perfil",
 };
 
 type Props = {
@@ -29,9 +27,8 @@ export function AppTabBar({ activeRoute, onNavigate, onChoose }: Props) {
   const [adding, setAdding] = useState(false);
   const items: NavItem[] = [
     { key: "hoje", label: t("tabs.today"), icon: House },
-    { key: "colecoes", label: t("tabs.collections"), icon: Copy },
-    { key: "quizzes", label: t("tabs.quizzes"), icon: CircleHelp },
-    { key: "progresso", label: t("tabs.progress"), icon: ChartColumn },
+    { key: "colecoes", label: t("tabs.collections"), icon: Folder },
+    { key: "perfil", label: t("tabs.profile"), icon: User },
   ];
   return (
     <>

@@ -15,6 +15,7 @@ export { Sheet } from "./Sheet";
 export { Tag } from "./Tag";
 export { Toggle } from "./Toggle";
 export { Confetti, Pop, Reveal, Stagger, useReduceMotion } from "./motion";
+export { Memo, type MemoMood } from "./Memo";
 export { Num, Text, type Variant } from "./Text";
 export { fonts, radius, space, themes, type } from "./theme";
 export { useTheme, useThemeName, type Colors } from "./useTheme";

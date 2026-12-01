@@ -34,6 +34,8 @@ export interface TodayModel {
   readonly retentionTargetPct: number;
   readonly week: readonly WeekDay[];
   readonly dueCount: number;
+  readonly dayPlanned: number;
+  readonly dayDone: number;
   readonly sessionMinutes: number;
   readonly caughtUpInDays: number | null;
   readonly collections: readonly CollectionCard[];
