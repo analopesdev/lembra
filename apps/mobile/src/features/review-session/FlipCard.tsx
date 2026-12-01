@@ -9,13 +9,16 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
-const FLIP_MS = 520;
+const FLIP_MS = 700;
 const PERSPECTIVE = 1400;
 
 export function FlipCard({ flipped, front, back, style }: Props) {
   const angle = useSharedValue(flipped ? 180 : 0);
   useEffect(() => {
-    angle.value = withTiming(flipped ? 180 : 0, { duration: FLIP_MS, easing: Easing.out(Easing.cubic) });
+    angle.value = withTiming(flipped ? 180 : 0, {
+      duration: FLIP_MS,
+      easing: Easing.bezier(0.4, 0.2, 0.2, 1),
+    });
   }, [flipped, angle]);
 
   const frontStyle = useAnimatedStyle(() => ({

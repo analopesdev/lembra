@@ -28,7 +28,7 @@ import {
   type DailyMinutes,
   type ThemePreference,
 } from "@/domain/settings/settings";
-import { Avatar, Icon, Num, Sheet, Text, Toggle } from "@/shared/ui";
+import { Avatar, Icon, Num, Sheet, Text, Toggle, Stagger } from "@/shared/ui";
 import { space } from "@/shared/ui/theme";
 import { useTheme } from "@/shared/ui/useTheme";
 
@@ -200,315 +200,317 @@ export function ProfileView(p: Props) {
   const selectedSeed = p.avatarSeed === "" ? AVATAR_SEEDS[0] : p.avatarSeed;
   return (
     <ScrollView style={{ backgroundColor: t.background }} contentContainerStyle={styles.content}>
-      <View style={styles.header}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={tr("profile.back")}
-          onPress={p.onBack}
-          style={[styles.back, { borderColor: t.border, backgroundColor: t.surface }]}
-        >
-          <Icon icon={ChevronLeft} size={20} strokeWidth={2.2} />
-        </Pressable>
-        <Text variant="titulo" accessibilityRole="header" style={styles.title}>
-          {tr("profile.title")}
-        </Text>
-        <View style={styles.spacer} />
-      </View>
-
-      <View style={styles.account}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={tr("profile.avatarChange")}
-          onPress={() => setPanel("avatar")}
-        >
-          <Avatar seed={p.avatarSeed} size={64} />
-        </Pressable>
-        <View style={styles.flex}>
-          <Text variant="titulo" style={styles.name}>
-            {p.account ? p.account.name || p.account.email : tr("profile.guest")}
-          </Text>
-          <Text variant="label" tone="textMuted">
-            {p.account ? p.account.email : tr("profile.guestHint")}
-          </Text>
-        </View>
-        {p.account ? null : (
+      <Stagger>
+        <View style={styles.header}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={tr("profile.signIn")}
-            onPress={p.onSignIn}
-            style={[styles.signIn, { backgroundColor: t.button }]}
+            accessibilityLabel={tr("profile.back")}
+            onPress={p.onBack}
+            style={[styles.back, { borderColor: t.border, backgroundColor: t.surface }]}
           >
-            <Text variant="label" tone="onButton" style={styles.signOutText}>
-              {tr("profile.signIn")}
+            <Icon icon={ChevronLeft} size={20} strokeWidth={2.2} />
+          </Pressable>
+          <Text variant="titulo" accessibilityRole="header" style={styles.title}>
+            {tr("profile.title")}
+          </Text>
+          <View style={styles.spacer} />
+        </View>
+
+        <View style={styles.account}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr("profile.avatarChange")}
+            onPress={() => setPanel("avatar")}
+          >
+            <Avatar seed={p.avatarSeed} size={64} />
+          </Pressable>
+          <View style={styles.flex}>
+            <Text variant="titulo" style={styles.name}>
+              {p.account ? p.account.name || p.account.email : tr("profile.guest")}
+            </Text>
+            <Text variant="label" tone="textMuted">
+              {p.account ? p.account.email : tr("profile.guestHint")}
+            </Text>
+          </View>
+          {p.account ? null : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={tr("profile.signIn")}
+              onPress={p.onSignIn}
+              style={[styles.signIn, { backgroundColor: t.button }]}
+            >
+              <Text variant="label" tone="onButton" style={styles.signOutText}>
+                {tr("profile.signIn")}
+              </Text>
+            </Pressable>
+          )}
+        </View>
+
+        <View style={styles.stats}>
+          <Stat value={p.streakDays ?? "—"} label={tr("profile.streakStat")} />
+          <Stat value={p.retainedCount} label={tr("profile.retainedStat")} />
+          <Stat value={p.freezesLeft ?? "—"} label={tr("profile.freeDaysStat")} />
+        </View>
+
+        <Section title={tr("profile.study")}>
+          <Group>
+            <Row
+              icon={Clock}
+              title={tr("profile.minutes")}
+              value={tr("profile.minutesValue", { count: p.minutes })}
+              onPress={() => setPanel("minutes")}
+            />
+            <Row
+              icon={Target}
+              title={tr("profile.memoryGoal")}
+              subtitle={tr("profile.memoryGoalHint")}
+              value="90%"
+              soon
+            />
+            <Row
+              icon={Crosshair}
+              title={tr("profile.newCards")}
+              value={p.newCards}
+              onPress={() => setPanel("newCards")}
+            />
+            <Row
+              icon={Pause}
+              title={tr("profile.offDays")}
+              value={offValue}
+              last
+              onPress={() => setPanel("offDays")}
+            />
+          </Group>
+        </Section>
+
+        <Section title={tr("profile.reminders")}>
+          <Group>
+            <Row
+              icon={Bell}
+              title={tr("profile.dailyReminder")}
+              subtitle={tr("profile.reminderSub")}
+              last
+              soon
+            />
+          </Group>
+        </Section>
+
+        <Section title={tr("profile.appearance")}>
+          <View accessibilityRole="radiogroup" style={[styles.segment, { backgroundColor: t.border }]}>
+            {THEMES.map((v) => {
+              const on = v === p.theme;
+              return (
+                <Pressable
+                  key={v}
+                  accessibilityRole="radio"
+                  accessibilityLabel={tr(`profile.themes.${v}`)}
+                  accessibilityState={{ selected: on }}
+                  onPress={() => p.onTheme(v)}
+                  style={[styles.segmentBtn, on && { backgroundColor: t.surface }]}
+                >
+                  <Text variant="label" tone={on ? "text" : "textMuted"} style={styles.segmentText}>
+                    {tr(`profile.themes.${v}`)}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <Group>
+            <ToggleRow
+              icon={Star}
+              title={tr("profile.glassNav")}
+              value={p.glassNav}
+              onChange={p.onGlassNav}
+              last
+            />
+          </Group>
+        </Section>
+
+        <Section title={tr("profile.security")}>
+          <Group>
+            <Row icon={ScanFace} title={tr("profile.faceId")} subtitle={tr("profile.faceIdSub")} last soon />
+          </Group>
+        </Section>
+
+        <Section title={tr("profile.help")}>
+          <Group>
+            <Row
+              icon={MessageSquareText}
+              title={tr("profile.feedback")}
+              subtitle={tr("profile.feedbackSub")}
+              soon
+            />
+            <Row icon={Bug} title={tr("profile.reportProblem")} soon />
+            <Row icon={Star} title={tr("profile.rate")} last soon />
+          </Group>
+        </Section>
+
+        <Section title={tr("profile.account")}>
+          <Group>
+            <Row icon={RefreshCw} title={tr("profile.sync")} subtitle={tr("profile.syncSub")} soon />
+            <Row
+              icon={Download}
+              title={tr("profile.export")}
+              subtitle={tr("profile.exportSub")}
+              onPress={() => setPanel("backup")}
+            />
+            <Row icon={ShieldCheck} title={tr("profile.privacy")} last soon />
+          </Group>
+        </Section>
+
+        {p.account ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr("profile.signOut")}
+            onPress={p.onSignOut}
+            style={[styles.signOut, styles.enabled, { borderColor: t.border, backgroundColor: t.surface }]}
+          >
+            <Icon icon={LogOut} size={18} />
+            <Text variant="corpo" style={styles.signOutText}>
+              {tr("profile.signOut")}
             </Text>
           </Pressable>
-        )}
-      </View>
-
-      <View style={styles.stats}>
-        <Stat value={p.streakDays ?? "—"} label={tr("profile.streakStat")} />
-        <Stat value={p.retainedCount} label={tr("profile.retainedStat")} />
-        <Stat value={p.freezesLeft ?? "—"} label={tr("profile.freeDaysStat")} />
-      </View>
-
-      <Section title={tr("profile.study")}>
-        <Group>
-          <Row
-            icon={Clock}
-            title={tr("profile.minutes")}
-            value={tr("profile.minutesValue", { count: p.minutes })}
-            onPress={() => setPanel("minutes")}
-          />
-          <Row
-            icon={Target}
-            title={tr("profile.memoryGoal")}
-            subtitle={tr("profile.memoryGoalHint")}
-            value="90%"
-            soon
-          />
-          <Row
-            icon={Crosshair}
-            title={tr("profile.newCards")}
-            value={p.newCards}
-            onPress={() => setPanel("newCards")}
-          />
-          <Row
-            icon={Pause}
-            title={tr("profile.offDays")}
-            value={offValue}
-            last
-            onPress={() => setPanel("offDays")}
-          />
-        </Group>
-      </Section>
-
-      <Section title={tr("profile.reminders")}>
-        <Group>
-          <Row
-            icon={Bell}
-            title={tr("profile.dailyReminder")}
-            subtitle={tr("profile.reminderSub")}
-            last
-            soon
-          />
-        </Group>
-      </Section>
-
-      <Section title={tr("profile.appearance")}>
-        <View accessibilityRole="radiogroup" style={[styles.segment, { backgroundColor: t.border }]}>
-          {THEMES.map((v) => {
-            const on = v === p.theme;
-            return (
-              <Pressable
-                key={v}
-                accessibilityRole="radio"
-                accessibilityLabel={tr(`profile.themes.${v}`)}
-                accessibilityState={{ selected: on }}
-                onPress={() => p.onTheme(v)}
-                style={[styles.segmentBtn, on && { backgroundColor: t.surface }]}
-              >
-                <Text variant="label" tone={on ? "text" : "textMuted"} style={styles.segmentText}>
-                  {tr(`profile.themes.${v}`)}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-        <Group>
-          <ToggleRow
-            icon={Star}
-            title={tr("profile.glassNav")}
-            value={p.glassNav}
-            onChange={p.onGlassNav}
-            last
-          />
-        </Group>
-      </Section>
-
-      <Section title={tr("profile.security")}>
-        <Group>
-          <Row icon={ScanFace} title={tr("profile.faceId")} subtitle={tr("profile.faceIdSub")} last soon />
-        </Group>
-      </Section>
-
-      <Section title={tr("profile.help")}>
-        <Group>
-          <Row
-            icon={MessageSquareText}
-            title={tr("profile.feedback")}
-            subtitle={tr("profile.feedbackSub")}
-            soon
-          />
-          <Row icon={Bug} title={tr("profile.reportProblem")} soon />
-          <Row icon={Star} title={tr("profile.rate")} last soon />
-        </Group>
-      </Section>
-
-      <Section title={tr("profile.account")}>
-        <Group>
-          <Row icon={RefreshCw} title={tr("profile.sync")} subtitle={tr("profile.syncSub")} soon />
-          <Row
-            icon={Download}
-            title={tr("profile.export")}
-            subtitle={tr("profile.exportSub")}
-            onPress={() => setPanel("backup")}
-          />
-          <Row icon={ShieldCheck} title={tr("profile.privacy")} last soon />
-        </Group>
-      </Section>
-
-      {p.account ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={tr("profile.signOut")}
-          onPress={p.onSignOut}
-          style={[styles.signOut, styles.enabled, { borderColor: t.border, backgroundColor: t.surface }]}
-        >
-          <Icon icon={LogOut} size={18} />
-          <Text variant="corpo" style={styles.signOutText}>
-            {tr("profile.signOut")}
-          </Text>
-        </Pressable>
-      ) : null}
-      <View
-        accessible
-        accessibilityLabel={`${tr("profile.deleteAccount")}, ${tr("add.soon")}`}
-        accessibilityState={{ disabled: true }}
-        style={styles.delete}
-      >
-        <Text variant="corpo" style={[styles.deleteText, { color: t.danger }]}>
-          {tr("profile.deleteAccount")}
-        </Text>
-      </View>
-      <Text variant="legenda" tone="textMuted" style={styles.version}>
-        {tr("profile.version", { version: p.version })}
-      </Text>
-
-      <Sheet visible={panel === "avatar"} onClose={close} closeLabel={tr("profile.avatarClose")}>
-        <Text variant="subtitulo">{tr("profile.avatarPick")}</Text>
-        <View accessibilityRole="radiogroup" style={styles.avatarGrid}>
-          {AVATAR_SEEDS.map((seed, i) => {
-            const on = seed === selectedSeed;
-            return (
-              <Pressable
-                key={seed}
-                accessibilityRole="radio"
-                accessibilityLabel={tr("profile.avatarOption", { n: i + 1 })}
-                accessibilityState={{ selected: on }}
-                onPress={() => {
-                  p.onAvatarSeed(seed);
-                  close();
-                }}
-                style={[styles.avatarOption, { borderColor: on ? t.primary : "transparent" }]}
-              >
-                <Avatar seed={seed} size={52} />
-              </Pressable>
-            );
-          })}
-        </View>
-      </Sheet>
-
-      <Sheet visible={panel === "minutes"} onClose={close} closeLabel={tr("profile.avatarClose")}>
-        <Text variant="subtitulo">{tr("profile.minutes")}</Text>
-        <View accessibilityRole="radiogroup" style={styles.chips}>
-          {MINUTE_OPTIONS.map((m) => {
-            const on = m === p.minutes;
-            return (
-              <Pressable
-                key={m}
-                accessibilityRole="radio"
-                accessibilityLabel={tr("onboarding.minutesLabel", { count: m })}
-                accessibilityState={{ selected: on }}
-                onPress={() => p.onMinutes(m)}
-                style={[styles.chip, chip(on)]}
-              >
-                <Num size={13} tone={on ? "onPrimary" : "text"}>
-                  {m}
-                </Num>
-                <Text variant="label" tone={on ? "onPrimary" : "text"} style={styles.chipText}>
-                  {" min"}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </Sheet>
-
-      <Sheet visible={panel === "newCards"} onClose={close} closeLabel={tr("profile.avatarClose")}>
-        <Text variant="subtitulo">{tr("profile.newCards")}</Text>
-        <View style={styles.stepper}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={tr("profile.newCardsLess")}
-            onPress={() => p.onNewCards(p.newCards - 1)}
-            style={[styles.stepBtn, { borderColor: t.border, backgroundColor: t.surface }]}
-          >
-            <Icon icon={Minus} size={20} />
-          </Pressable>
-          <Num size={28}>{p.newCards}</Num>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={tr("profile.newCardsMore")}
-            onPress={() => p.onNewCards(p.newCards + 1)}
-            style={[styles.stepBtn, { borderColor: t.border, backgroundColor: t.surface }]}
-          >
-            <Icon icon={Plus} size={20} />
-          </Pressable>
-        </View>
-      </Sheet>
-
-      <Sheet visible={panel === "offDays"} onClose={close} closeLabel={tr("profile.avatarClose")}>
-        <Text variant="subtitulo">{tr("profile.offDays")}</Text>
-        <Text variant="label" tone="textMuted">
-          {tr("profile.offDaysHint")}
-        </Text>
-        <View style={styles.chips}>
-          {WEEKDAYS.map((d) => {
-            const on = p.offWeekdays.includes(d);
-            return (
-              <Pressable
-                key={d}
-                accessibilityRole="checkbox"
-                accessibilityLabel={tr(`profile.days.${d}`)}
-                accessibilityState={{ checked: on }}
-                onPress={() => p.onToggleWeekday(d)}
-                style={[styles.dayChip, chip(on)]}
-              >
-                <Text variant="label" tone={on ? "onPrimary" : "text"} style={styles.chipText}>
-                  {tr(`profile.daysShort.${d}`)}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </Sheet>
-
-      <Sheet visible={panel === "backup"} onClose={close} closeLabel={tr("profile.avatarClose")}>
-        <Text variant="subtitulo">{tr("profile.export")}</Text>
-        <Group>
-          <Row
-            icon={Download}
-            title={tr("backup.exportJson")}
-            onPress={p.backup.busy ? undefined : p.backup.onExportJson}
-          />
-          <Row
-            icon={Download}
-            title={tr("backup.exportCsv")}
-            onPress={p.backup.busy ? undefined : p.backup.onExportCsv}
-          />
-          <Row
-            icon={Download}
-            title={tr("backup.import")}
-            last
-            onPress={p.backup.busy ? undefined : p.backup.onImport}
-          />
-        </Group>
-        {p.backup.message ? (
-          <Text variant="label" tone="textMuted" accessibilityLiveRegion="polite">
-            {p.backup.message}
-          </Text>
         ) : null}
-      </Sheet>
+        <View
+          accessible
+          accessibilityLabel={`${tr("profile.deleteAccount")}, ${tr("add.soon")}`}
+          accessibilityState={{ disabled: true }}
+          style={styles.delete}
+        >
+          <Text variant="corpo" style={[styles.deleteText, { color: t.danger }]}>
+            {tr("profile.deleteAccount")}
+          </Text>
+        </View>
+        <Text variant="legenda" tone="textMuted" style={styles.version}>
+          {tr("profile.version", { version: p.version })}
+        </Text>
+
+        <Sheet visible={panel === "avatar"} onClose={close} closeLabel={tr("profile.avatarClose")}>
+          <Text variant="subtitulo">{tr("profile.avatarPick")}</Text>
+          <View accessibilityRole="radiogroup" style={styles.avatarGrid}>
+            {AVATAR_SEEDS.map((seed, i) => {
+              const on = seed === selectedSeed;
+              return (
+                <Pressable
+                  key={seed}
+                  accessibilityRole="radio"
+                  accessibilityLabel={tr("profile.avatarOption", { n: i + 1 })}
+                  accessibilityState={{ selected: on }}
+                  onPress={() => {
+                    p.onAvatarSeed(seed);
+                    close();
+                  }}
+                  style={[styles.avatarOption, { borderColor: on ? t.primary : "transparent" }]}
+                >
+                  <Avatar seed={seed} size={52} />
+                </Pressable>
+              );
+            })}
+          </View>
+        </Sheet>
+
+        <Sheet visible={panel === "minutes"} onClose={close} closeLabel={tr("profile.avatarClose")}>
+          <Text variant="subtitulo">{tr("profile.minutes")}</Text>
+          <View accessibilityRole="radiogroup" style={styles.chips}>
+            {MINUTE_OPTIONS.map((m) => {
+              const on = m === p.minutes;
+              return (
+                <Pressable
+                  key={m}
+                  accessibilityRole="radio"
+                  accessibilityLabel={tr("onboarding.minutesLabel", { count: m })}
+                  accessibilityState={{ selected: on }}
+                  onPress={() => p.onMinutes(m)}
+                  style={[styles.chip, chip(on)]}
+                >
+                  <Num size={13} tone={on ? "onPrimary" : "text"}>
+                    {m}
+                  </Num>
+                  <Text variant="label" tone={on ? "onPrimary" : "text"} style={styles.chipText}>
+                    {" min"}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </Sheet>
+
+        <Sheet visible={panel === "newCards"} onClose={close} closeLabel={tr("profile.avatarClose")}>
+          <Text variant="subtitulo">{tr("profile.newCards")}</Text>
+          <View style={styles.stepper}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={tr("profile.newCardsLess")}
+              onPress={() => p.onNewCards(p.newCards - 1)}
+              style={[styles.stepBtn, { borderColor: t.border, backgroundColor: t.surface }]}
+            >
+              <Icon icon={Minus} size={20} />
+            </Pressable>
+            <Num size={28}>{p.newCards}</Num>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={tr("profile.newCardsMore")}
+              onPress={() => p.onNewCards(p.newCards + 1)}
+              style={[styles.stepBtn, { borderColor: t.border, backgroundColor: t.surface }]}
+            >
+              <Icon icon={Plus} size={20} />
+            </Pressable>
+          </View>
+        </Sheet>
+
+        <Sheet visible={panel === "offDays"} onClose={close} closeLabel={tr("profile.avatarClose")}>
+          <Text variant="subtitulo">{tr("profile.offDays")}</Text>
+          <Text variant="label" tone="textMuted">
+            {tr("profile.offDaysHint")}
+          </Text>
+          <View style={styles.chips}>
+            {WEEKDAYS.map((d) => {
+              const on = p.offWeekdays.includes(d);
+              return (
+                <Pressable
+                  key={d}
+                  accessibilityRole="checkbox"
+                  accessibilityLabel={tr(`profile.days.${d}`)}
+                  accessibilityState={{ checked: on }}
+                  onPress={() => p.onToggleWeekday(d)}
+                  style={[styles.dayChip, chip(on)]}
+                >
+                  <Text variant="label" tone={on ? "onPrimary" : "text"} style={styles.chipText}>
+                    {tr(`profile.daysShort.${d}`)}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </Sheet>
+
+        <Sheet visible={panel === "backup"} onClose={close} closeLabel={tr("profile.avatarClose")}>
+          <Text variant="subtitulo">{tr("profile.export")}</Text>
+          <Group>
+            <Row
+              icon={Download}
+              title={tr("backup.exportJson")}
+              onPress={p.backup.busy ? undefined : p.backup.onExportJson}
+            />
+            <Row
+              icon={Download}
+              title={tr("backup.exportCsv")}
+              onPress={p.backup.busy ? undefined : p.backup.onExportCsv}
+            />
+            <Row
+              icon={Download}
+              title={tr("backup.import")}
+              last
+              onPress={p.backup.busy ? undefined : p.backup.onImport}
+            />
+          </Group>
+          {p.backup.message ? (
+            <Text variant="label" tone="textMuted" accessibilityLiveRegion="polite">
+              {p.backup.message}
+            </Text>
+          ) : null}
+        </Sheet>
+      </Stagger>
     </ScrollView>
   );
 }
