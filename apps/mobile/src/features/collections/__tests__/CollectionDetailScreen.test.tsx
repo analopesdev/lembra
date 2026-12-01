@@ -9,6 +9,7 @@ import { makeCollection } from "@/data/repositories/collections.contract";
 import { defaultParams } from "@/domain/scheduling";
 import "@/shared/i18n";
 
+import { CardsScreen } from "../CardsScreen";
 import { CollectionDetailScreen } from "../CollectionDetailScreen";
 
 const mockState: {
@@ -58,30 +59,33 @@ const handlers = () => ({
   onEdit: jest.fn(),
   onNewCard: jest.fn(),
   onStudy: jest.fn(),
+  onSeeAll: jest.fn(),
   onOpenCard: jest.fn(),
-  onDeleted: jest.fn(),
 });
 
 describe("CollectionDetailScreen", () => {
-  it("mostra a coleção, a prova e os cards do mais novo para o mais antigo", async () => {
-    await setup(3);
+  it("mostra a coleção, os dias para a prova e só os quatro cards mais novos", async () => {
+    await setup(6);
     await render(<CollectionDetailScreen collectionId="col-1" {...handlers()} />);
     expect(await screen.findByText("Anatomia I")).toBeTruthy();
-    expect(screen.getByText("dias p/ prova")).toBeTruthy();
     expect(screen.getByText("12")).toBeTruthy();
-    expect(screen.getByText(/^Cards · \d+$/)).toBeTruthy();
+    await screen.findByText("Pergunta 6");
     const order = screen.getAllByText(/^Pergunta \d$/).map((n) => n.props.children);
-    expect(order).toEqual(["Pergunta 3", "Pergunta 2", "Pergunta 1"]);
+    expect(order).toEqual(["Pergunta 6", "Pergunta 5", "Pergunta 4", "Pergunta 3"]);
   });
 
-  it("pagina: 30 por vez e 'Carregar mais' traz o resto", async () => {
-    await setup(35);
-    await render(<CollectionDetailScreen collectionId="col-1" {...handlers()} />);
-    await screen.findByText("Pergunta 35");
-    expect(screen.getAllByText(/^Pergunta \d+$/)).toHaveLength(30);
-    await act(async () => fireEvent.press(screen.getByRole("button", { name: "Carregar mais" })));
-    await waitFor(() => expect(screen.getAllByText(/^Pergunta \d+$/)).toHaveLength(35));
-    expect(screen.queryByRole("button", { name: "Carregar mais" })).toBeNull();
+  it("ações: estudar, ver todos, novo card, editar e abrir um card", async () => {
+    await setup(1);
+    const h = handlers();
+    await render(<CollectionDetailScreen collectionId="col-1" {...h} />);
+    await screen.findByText("Pergunta 1");
+    await fireEvent.press(screen.getByRole("button", { name: "Estudar Anatomia I" }));
+    await fireEvent.press(screen.getByRole("link", { name: /^Ver todos/ }));
+    await fireEvent.press(screen.getByRole("button", { name: "Novo card" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Editar" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Pergunta 1" }));
+    for (const fn of [h.onStudy, h.onSeeAll, h.onNewCard, h.onEdit]) expect(fn).toHaveBeenCalledTimes(1);
+    expect(h.onOpenCard).toHaveBeenCalledWith(makeCard(1).id);
   });
 
   it("coleção sem cards mostra o aviso", async () => {
@@ -89,57 +93,30 @@ describe("CollectionDetailScreen", () => {
     await render(<CollectionDetailScreen collectionId="col-1" {...handlers()} />);
     expect(await screen.findByText("Nenhum card nesta coleção.")).toBeTruthy();
   });
+});
 
-  it("cards suspensos aparecem marcados", async () => {
-    const { cards } = await setup(1);
+const cardsProps = { collectionId: "col-1", onBack: jest.fn(), onNewCard: jest.fn(), onOpenCard: jest.fn() };
+
+describe("CardsScreen", () => {
+  it("pagina: 30 por vez e 'Carregar mais' traz o resto", async () => {
+    await setup(35);
+    await render(<CardsScreen {...cardsProps} />);
+    await screen.findByText("Pergunta 35");
+    expect(screen.getAllByText(/^Pergunta \d+$/)).toHaveLength(30);
+    await act(async () => fireEvent.press(screen.getByRole("button", { name: "Carregar mais" })));
+    await waitFor(() => expect(screen.getAllByText(/^Pergunta \d+$/)).toHaveLength(35));
+  });
+
+  it("filtra por vencidos e rascunhos e marca suspensos", async () => {
+    const { cards } = await setup(2);
     await cards.save(makeCard(1, { front: "Pergunta 1", status: "suspended" }));
-    await render(<CollectionDetailScreen collectionId="col-1" {...handlers()} />);
+    await cards.save(makeCard(3, { front: "Pergunta 3", status: "draft" }));
+    await render(<CardsScreen {...cardsProps} />);
     expect(await screen.findByText("Suspenso")).toBeTruthy();
-  });
-
-  it("ações: novo card, editar e abrir um card", async () => {
-    await setup(1);
-    const h = handlers();
-    await render(<CollectionDetailScreen collectionId="col-1" {...h} />);
-    await screen.findByText("Pergunta 1");
-    await fireEvent.press(screen.getByRole("button", { name: "Novo card" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Editar" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Pergunta 1" }));
-    expect([h.onNewCard.mock.calls.length, h.onEdit.mock.calls.length, h.onOpenCard.mock.calls[0]]).toEqual([
-      1,
-      1,
-      [makeCard(1).id],
-    ]);
-  });
-
-  it("excluir pede confirmação; cancelar não apaga; confirmar apaga a coleção e os cards", async () => {
-    const { cards, collections } = await setup(2);
-    await cards.save(makeCard(9, { collectionId: "outra" }));
-    const h = handlers();
-    await render(<CollectionDetailScreen collectionId="col-1" {...h} />);
-    await screen.findByText("Pergunta 1");
-    await fireEvent.press(screen.getByRole("button", { name: "Excluir" }));
-    expect(await screen.findByText("Excluir coleção?")).toBeTruthy();
-    await fireEvent.press(screen.getByRole("button", { name: "Cancelar" }));
-    expect(await collections.get("col-1")).not.toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Excluir" }));
-    await act(async () =>
-      fireEvent.press(await screen.findByRole("button", { name: "Excluir coleção e cards" })),
-    );
-    await waitFor(() => expect(h.onDeleted).toHaveBeenCalled());
-    expect(await collections.get("col-1")).toBeNull();
-    expect([await cards.get(makeCard(1).id), await cards.get(makeCard(2).id)]).toEqual([null, null]);
-    expect((await cards.get(makeCard(9).id))?.collectionId).toBe("outra");
-  });
-
-  it("botão de estudar mostra os cards prontos e inicia a sessão", async () => {
-    await setup(2);
-    const h = handlers();
-    await render(<CollectionDetailScreen collectionId="col-1" {...h} />);
-    await screen.findByText("Pergunta 1");
-    await fireEvent.press(screen.getByRole("button", { name: "Estudar Anatomia I" }));
-    expect(h.onStudy).toHaveBeenCalled();
-    expect(await screen.findByText("2 cards prontos")).toBeTruthy();
-    expect(screen.getAllByText("hoje")).toHaveLength(2);
+    await fireEvent.press(screen.getByRole("radio", { name: "Rascunhos · 1" }));
+    expect(screen.getByText("Pergunta 3")).toBeTruthy();
+    expect(screen.queryByText("Pergunta 2")).toBeNull();
+    await fireEvent.press(screen.getByRole("radio", { name: "Dominados · 0" }));
+    expect(screen.getByText("Nenhum card nesta coleção.")).toBeTruthy();
   });
 });

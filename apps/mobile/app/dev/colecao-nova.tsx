@@ -15,7 +15,6 @@ export default function NewCollectionPreview() {
         icon="bone"
         onIcon={noop}
         tone="tint"
-        onTone={noop}
         exam="04/12/2026"
         onExam={noop}
         examDaysLeft={12}

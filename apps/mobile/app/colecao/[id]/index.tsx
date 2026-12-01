@@ -13,7 +13,7 @@ export default function CollectionDetailRoute() {
       onNewCard={() => router.push({ pathname: "/card/novo", params: { collectionId: id } })}
       onStudy={() => router.push("/revisao/sessao")}
       onOpenCard={(cardId) => router.push(`/card/${cardId}`)}
-      onDeleted={() => (router.canGoBack() ? router.back() : router.replace("/colecoes"))}
+      onSeeAll={() => router.push(`/colecao/${id}/cards`)}
     />
   );
 }

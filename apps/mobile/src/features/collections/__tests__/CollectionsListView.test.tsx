@@ -40,19 +40,17 @@ describe("CollectionsListView", () => {
     const onCreate = jest.fn();
     await render(<CollectionsListView collections={[]} onOpen={() => undefined} onCreate={onCreate} />);
     expect(screen.getByText("Nenhuma coleção ainda")).toBeTruthy();
-    await fireEvent.press(screen.getAllByRole("button", { name: "Nova coleção" })[1]!);
+    await fireEvent.press(screen.getByRole("button", { name: "Nova coleção" }));
     expect(onCreate).toHaveBeenCalled();
   });
 
-  it("mostra os totais, a etiqueta de prova e o percentual retido", async () => {
+  it("mostra os totais, a etiqueta de prova ", async () => {
     await render(
       <CollectionsListView collections={items} onOpen={() => undefined} onCreate={() => undefined} />,
     );
     expect(screen.getByText("coleções")).toBeTruthy();
-    expect(screen.getByText("cards no total")).toBeTruthy();
+    expect(screen.getByText("cards")).toBeTruthy();
     expect(screen.getByText("115")).toBeTruthy();
-    expect(screen.getByText("Prova em 12 dias")).toBeTruthy();
-    expect(screen.getByRole("progressbar", { name: "Anatomia I: 60% retido" })).toBeTruthy();
-    expect(screen.queryByText("Prova em 1 dia")).toBeNull();
+    expect(screen.getByText("Prova 12d")).toBeTruthy();
   });
 });

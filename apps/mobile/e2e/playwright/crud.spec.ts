@@ -24,10 +24,8 @@ test("CRUD de coleções e cards pela interface, com o SQLite real", async ({ pa
 
   await page.getByRole("button", { name: "Nova coleção" }).last().click();
   await page.getByLabel("Nome").fill("Anatomia I");
-  await page.getByRole("button", { name: "Ícone e cor" }).click();
-  await page.getByRole("radio", { name: "Ícone droplet" }).click();
-  await page.getByRole("button", { name: "Pronto" }).click();
-  await page.getByLabel("Data da prova (opcional)").fill("04122099");
+  await page.getByRole("radio", { name: "Frasco" }).click();
+  await page.getByLabel("Data da prova · opcional").fill("04122099");
   await page.getByRole("button", { name: "Criar coleção" }).click();
 
   await expect(page.getByRole("button", { name: /^Anatomia I/ })).toBeVisible();
@@ -67,7 +65,8 @@ test("CRUD de coleções e cards pela interface, com o SQLite real", async ({ pa
   await page.getByRole("button", { name: "Salvar alterações" }).click();
   await expect(page.getByRole("heading", { name: "Anatomia II" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Excluir" }).first().click();
+  await page.getByRole("button", { name: "Editar" }).click();
+  await page.getByRole("button", { name: "Excluir coleção" }).click();
   await page.getByRole("button", { name: "Excluir coleção e cards" }).click();
   await expect(page.getByText("Nenhuma coleção ainda")).toBeVisible();
 

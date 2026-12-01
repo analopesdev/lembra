@@ -1,4 +1,5 @@
-import { ArrowRight } from "lucide-react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { Play } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
@@ -40,7 +41,7 @@ function CollectionRow({ item, onPress }: { item: CollectionCard; onPress: () =>
             {tr("today.dueToday", { count: item.dueToday })}
           </Text>
         </View>
-        <Num size={14} tone={pct >= 70 ? "success" : "textMuted"}>
+        <Num size={16} tone={pct >= 70 ? "success" : "textMuted"}>
           {`${pct}%`}
         </Num>
       </Card>
@@ -100,7 +101,13 @@ export function TodayView({
           </Pressable>
         </View>
 
-        <Card tone="tint" style={styles.goal} padded={false}>
+        <Card style={styles.goal} padded={false}>
+          <LinearGradient
+            colors={[t.tint, t.surface]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[StyleSheet.absoluteFill, styles.goalFill]}
+          />
           <Ring value={ratio} accessibilityLabel={tr("today.goalLabel", { pct })}>
             <Num size={22}>{`${pct}%`}</Num>
           </Ring>
@@ -114,19 +121,25 @@ export function TodayView({
 
         <Button
           label={tr("today.startSession")}
+          subtitle={
+            empty
+              ? caughtUp
+              : tr("today.sessionLine", { count: model.dueCount, minutes: model.sessionMinutes })
+          }
           onPress={onStartSession}
           disabled={empty}
-          trailing={<Icon icon={ArrowRight} size={20} color="onButton" strokeWidth={2.4} />}
+          trailing={<Icon icon={Play} size={18} color="onButton" filled />}
         />
-        <Text variant="label" tone="textMuted" style={styles.center}>
-          {empty
-            ? caughtUp
-            : tr("today.sessionLine", { count: model.dueCount, minutes: model.sessionMinutes })}
-        </Text>
 
         <View style={styles.memo}>
           <Memo size={64} />
-          <View style={[styles.bubble, { backgroundColor: t.surface, borderColor: t.border }]}>
+          <View
+            style={[
+              styles.bubble,
+              { backgroundColor: t.surface, borderColor: t.border, boxShadow: t.shadowSm },
+            ]}
+          >
+            <View style={[styles.tail, { backgroundColor: t.surface, borderColor: t.border }]} />
             <Text variant="subtitulo" style={styles.bubbleText}>
               {empty ? tr("today.memoDone") : tr("today.memo")}
             </Text>
@@ -161,7 +174,17 @@ export function TodayView({
 const styles = StyleSheet.create({
   content: { flexGrow: 1, paddingTop: 60, paddingHorizontal: space.xl, paddingBottom: 110, gap: 18 },
   flex: { flex: 1 },
-  center: { textAlign: "center", marginTop: -10 },
+  goalFill: { borderRadius: 22 },
+  tail: {
+    position: "absolute",
+    left: 28,
+    bottom: -9,
+    width: 16,
+    height: 16,
+    borderRightWidth: 1.5,
+    borderBottomWidth: 1.5,
+    transform: [{ rotate: "45deg" }],
+  },
   header: { flexDirection: "row", alignItems: "center", gap: space.md },
   greeting: { fontFamily: fonts.display.semibold, fontSize: 24, lineHeight: 30 },
   flame: {
