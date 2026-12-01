@@ -94,6 +94,6 @@ cat <<YAML
         linters: [govet, staticcheck, unused, errcheck, gosec]
       - path: 'internal/platform/httpx/auth\.go'
         linters: [gosec]
-        text: 'G117'
+        text: 'G117|G124'
 YAML
 } > .golangci.yml

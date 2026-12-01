@@ -25,6 +25,7 @@ func TestLoad(t *testing.T) {
 			S3AccessKey: "lembra", S3SecretKey: "lembra-secret", S3PathStyle: true,
 			LocalUserID: "01900000-0000-7000-8000-000000000001",
 			AuthSecret:  "local-development-only-secret-00000000",
+			WebOrigins:  []string{"http://localhost:8081", "http://127.0.0.1:8081"},
 			DatabaseURL: "postgres://lembra:lembra@localhost:5433/lembra?sslmode=disable",
 		}, false},
 		{"valores", map[string]string{"LEMBRA_ENV": "prod", "LEMBRA_HTTP_ADDR": ":9", "LEMBRA_LOG_LEVEL": "DEBUG", "LEMBRA_DATABASE_URL": "x"},
