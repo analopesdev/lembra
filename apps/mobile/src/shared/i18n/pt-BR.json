@@ -12,7 +12,7 @@
     "description": "Esta tela ainda não tem conteúdo."
   },
   "today": {
-    "greeting": "Olá, {{name}}",
+    "greeting": "Oi, {{name}}! 👋",
     "title": "Vamos revisar?",
     "notifications": "Notificações",
     "inMemory": "na memória",
@@ -45,7 +45,17 @@
     "examLine": "Em {{days}} dias · prontidão {{readiness}}%",
     "examLineShort_one": "Em {{count}} dia",
     "examLineShort_other": "Em {{count}} dias",
-    "greetingGuest": "Olá"
+    "greetingGuest": "Oi! 👋",
+    "subtitle": "Sua memória tá afiada hoje.",
+    "goal": "Meta do dia",
+    "goalLabel": "Meta do dia: {{pct}}%",
+    "goalDone": "Meta de hoje cumprida!",
+    "goalLeft_one": "Falta {{count}} card pra fechar",
+    "goalLeft_other": "Faltam {{count}} cards pra fechar",
+    "sessionLine_one": "{{count}} card · ~{{minutes}} min",
+    "sessionLine_other": "{{count}} cards · ~{{minutes}} min",
+    "memo": "Bora? Revisão rápida e você mantém a sequência! 🔥",
+    "memoDone": "Tudo revisado. Elefante orgulhoso! 🐘"
   },
   "add": {
     "title": "O que vamos adicionar?",

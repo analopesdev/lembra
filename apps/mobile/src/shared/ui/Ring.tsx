@@ -1,6 +1,8 @@
-import { StyleSheet, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Animated, StyleSheet, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 
+import { easeOut } from "./motion";
 import { useTheme } from "./useTheme";
 
 type Props = {
@@ -11,12 +13,25 @@ type Props = {
   children?: React.ReactNode;
 };
 
-/** Anel de memória: trilho `heroTrack`, arco `accent`; o conteúdo (número + legenda) vai no centro. */
-export function Ring({ value, size = 112, stroke = 12, accessibilityLabel, children }: Props) {
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+
+export function Ring({ value, size = 84, stroke = 9, accessibilityLabel, children }: Props) {
   const t = useTheme();
   const v = Math.min(1, Math.max(0, value));
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
+  const [progress] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const run = Animated.timing(progress, {
+      toValue: v,
+      duration: 1100,
+      delay: 90,
+      easing: easeOut,
+      useNativeDriver: false,
+    });
+    run.start();
+    return () => run.stop();
+  }, [progress, v]);
   return (
     <View
       accessible
@@ -26,17 +41,17 @@ export function Ring({ value, size = 112, stroke = 12, accessibilityLabel, child
       style={{ width: size, height: size }}
     >
       <Svg width={size} height={size} style={styles.svg}>
-        <Circle cx={size / 2} cy={size / 2} r={r} stroke={t.heroTrack} strokeWidth={stroke} fill="none" />
-        <Circle
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={t.track} strokeWidth={stroke} fill="none" />
+        <AnimatedCircle
           cx={size / 2}
           cy={size / 2}
           r={r}
           stroke={t.accent}
           strokeWidth={stroke}
-          strokeLinecap="round"
           fill="none"
-          strokeDasharray={`${c * v} ${c}`}
-          strokeDashoffset={c / 4}
+          strokeLinecap="round"
+          strokeDasharray={`${c} ${c}`}
+          strokeDashoffset={progress.interpolate({ inputRange: [0, 1], outputRange: [c, 0] })}
         />
       </Svg>
       <View style={styles.center}>{children}</View>
@@ -45,6 +60,6 @@ export function Ring({ value, size = 112, stroke = 12, accessibilityLabel, child
 }
 
 const styles = StyleSheet.create({
-  svg: { position: "absolute" },
+  svg: { transform: [{ rotate: "-90deg" }] },
   center: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center" },
 });

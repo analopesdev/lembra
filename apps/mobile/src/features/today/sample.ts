@@ -2,6 +2,8 @@ import type { TodayModel } from "./model";
 
 export const SAMPLE_TODAY: TodayModel = {
   userName: "Ana",
+  dayPlanned: 42,
+  dayDone: 24,
   avatarSeed: "ana",
   memoryRetained: 342,
   memoryRatio: 0.88,

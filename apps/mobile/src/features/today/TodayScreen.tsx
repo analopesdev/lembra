@@ -1,8 +1,13 @@
 import { TodayView } from "./TodayView";
 import { useTodayModel } from "./useTodayModel";
 
-type Props = { onStartSession?: () => void; onOpenProfile?: () => void };
+type Props = {
+  onStartSession?: () => void;
+  onOpenProfile?: () => void;
+  onSeeCollections?: () => void;
+  onOpenCollection?: (id: string) => void;
+};
 
-export function TodayScreen({ onStartSession, onOpenProfile }: Props) {
-  return <TodayView model={useTodayModel()} onStartSession={onStartSession} onOpenProfile={onOpenProfile} />;
+export function TodayScreen(props: Props) {
+  return <TodayView model={useTodayModel()} {...props} />;
 }

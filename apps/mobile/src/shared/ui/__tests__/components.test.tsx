@@ -1,5 +1,4 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { Home } from "lucide-react-native";
 
 import { BottomNav, Button, Card, Input, ProgressBar, Ring, Sheet, Tag, Text, Num } from "..";
 import { themes } from "../theme";
@@ -97,10 +96,10 @@ describe("Sheet", () => {
 
 describe("BottomNav", () => {
   const items = [
-    { key: "hoje", label: "Hoje", icon: Home },
-    { key: "quizzes", label: "Quizzes", icon: Home },
-    { key: "colecoes", label: "Coleções", icon: Home },
-    { key: "progresso", label: "Progresso", icon: Home },
+    { key: "hoje", label: "Hoje", icon: "home" as const },
+    { key: "quizzes", label: "Quizzes", icon: "home" as const },
+    { key: "colecoes", label: "Coleções", icon: "home" as const },
+    { key: "progresso", label: "Progresso", icon: "home" as const },
   ];
 
   it("marca a aba ativa, navega e abre o botão +", async () => {

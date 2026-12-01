@@ -27,6 +27,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" />
       <Tabs.Screen name="colecoes" />
+      <Tabs.Screen name="perfil" />
       <Tabs.Screen name="quizzes" />
       <Tabs.Screen name="progresso" />
     </Tabs>

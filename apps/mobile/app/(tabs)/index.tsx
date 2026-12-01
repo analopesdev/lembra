@@ -8,6 +8,8 @@ export default function Index() {
     <TodayScreen
       onStartSession={() => router.push("/revisao/sessao")}
       onOpenProfile={() => router.push("/perfil")}
+      onSeeCollections={() => router.push("/colecoes")}
+      onOpenCollection={(id) => router.push(`/colecao/${id}`)}
     />
   );
 }

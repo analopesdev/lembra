@@ -17,6 +17,8 @@ const RETENTION_TARGET_PCT = 90;
 
 const EMPTY: TodayModel = {
   userName: "",
+  dayPlanned: 0,
+  dayDone: 0,
   avatarSeed: "",
   memoryRetained: 0,
   memoryRatio: 0,
@@ -33,12 +35,23 @@ const EMPTY: TodayModel = {
 
 const WEEK_KEYS: WeekDay["key"][] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
-type Habit = { streakDays: number; freezesLeft: number; week: readonly WeekDay[] };
+type Habit = {
+  streakDays: number;
+  freezesLeft: number;
+  week: readonly WeekDay[];
+  dayPlanned: number;
+  dayDone: number;
+};
 
 async function loadHabit(c: Container, timeZone: string, offWeekdays: readonly number[]): Promise<Habit> {
   const [plans, reviews] = await Promise.all([c.studyDays.listPlans(), c.cards.listAllReviews()]);
-  const view = habitView(dayStatuses(plans, reviews, timeZone), studyDayOf(c.now(), timeZone), offWeekdays);
+  const today = studyDayOf(c.now(), timeZone);
+  const view = habitView(dayStatuses(plans, reviews, timeZone), today, offWeekdays);
+  const planned = plans.find((p) => p.day === today)?.cardIds ?? [];
+  const reviewed = new Set(reviews.filter((r) => studyDayOf(r.at, timeZone) === today).map((r) => r.cardId));
   return {
+    dayPlanned: planned.length,
+    dayDone: planned.filter((id) => reviewed.has(id)).length,
     streakDays: view.streak,
     freezesLeft: view.freezesLeftThisWeek,
     week: view.week.map((status, i) => ({ key: WEEK_KEYS[i]!, status })),
@@ -127,7 +140,5 @@ export function useTodayModel(): TodayModel & { freezesLeft: number | null } {
       for (const off of offs) off();
     };
   }, []);
-  return habit
-    ? { ...model, streakDays: habit.streakDays, week: habit.week, freezesLeft: habit.freezesLeft }
-    : { ...model, freezesLeft: null };
+  return habit ? { ...model, ...habit } : { ...model, freezesLeft: null };
 }

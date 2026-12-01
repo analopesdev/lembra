@@ -17,7 +17,7 @@ import { useTodayModel } from "@/features/today";
 import { ProfileView } from "./ProfileView";
 import { useBackupActions } from "./useBackupActions";
 
-type Props = { onBack: () => void; onSignIn?: () => void };
+type Props = { onBack?: () => void; onSignIn?: () => void };
 
 export function ProfileScreen({ onBack, onSignIn }: Props) {
   const account = useAccount();

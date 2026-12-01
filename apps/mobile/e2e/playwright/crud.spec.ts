@@ -16,7 +16,7 @@ test("CRUD de coleções e cards pela interface, com o SQLite real", async ({ pa
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.getByRole("button", { name: "Comprometo-me" }).click();
-  await expect(page.getByText("Vamos revisar?")).toBeVisible();
+  await expect(page.getByText("Meta do dia")).toBeVisible();
   await expect(page.getByText("15 min")).toBeVisible();
 
   await page.getByRole("tab", { name: "Coleções" }).click();

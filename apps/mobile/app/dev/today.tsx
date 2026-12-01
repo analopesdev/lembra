@@ -4,8 +4,6 @@ import { SAMPLE_TODAY, TodayView } from "@/features/today";
 import { BottomNav } from "@/shared/ui";
 import { useTheme } from "@/shared/ui/useTheme";
 
-import { Copy, CircleHelp, ChartColumn, House } from "lucide-react-native";
-
 export default function TodayPreview() {
   const t = useTheme();
   return (
@@ -17,10 +15,10 @@ export default function TodayPreview() {
         onAdd={() => undefined}
         addLabel="Adicionar material"
         items={[
-          { key: "hoje", label: "Hoje", icon: House },
-          { key: "colecoes", label: "Coleções", icon: Copy },
-          { key: "quizzes", label: "Quizzes", icon: CircleHelp },
-          { key: "progresso", label: "Progresso", icon: ChartColumn },
+          { key: "hoje", label: "Hoje", icon: "home" },
+          { key: "colecoes", label: "Coleções", icon: "folder" },
+          { key: "quizzes", label: "Quizzes", icon: "quiz" },
+          { key: "progresso", label: "Progresso", icon: "target" },
         ]}
       />
     </View>

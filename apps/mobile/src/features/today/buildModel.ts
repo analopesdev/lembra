@@ -65,6 +65,8 @@ export function buildTodayModel(input: BuildTodayInput): TodayModel {
 
   return {
     userName: "",
+    dayPlanned: 0,
+    dayDone: 0,
     avatarSeed: input.avatarSeed ?? "",
     memoryRetained: summary.retainedCount,
     memoryRatio: summary.activeCount === 0 ? 0 : summary.retainedCount / summary.activeCount,

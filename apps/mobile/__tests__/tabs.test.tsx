@@ -47,10 +47,10 @@ const routes = {
 };
 
 describe("navegação", () => {
-  it("abre em Hoje e mostra a barra do design com as 4 abas e o botão Adicionar", async () => {
+  it("abre em Hoje e mostra a barra do design com as 3 abas e o botão Adicionar", async () => {
     await renderRouter(routes);
-    expect(await screen.findByText("Vamos revisar?")).toBeTruthy();
-    for (const name of ["Hoje", "Coleções", "Quizzes", "Progresso"]) {
+    expect(await screen.findByText("Meta do dia")).toBeTruthy();
+    for (const name of ["Hoje", "Coleções", "Perfil"]) {
       expect(screen.getByRole("tab", { name })).toBeTruthy();
     }
     expect(screen.getByRole("tab", { name: "Hoje" }).props.accessibilityState.selected).toBe(true);
@@ -59,9 +59,9 @@ describe("navegação", () => {
 
   it("troca de aba pela barra", async () => {
     await renderRouter(routes);
-    await fireEvent.press(await screen.findByRole("tab", { name: "Quizzes" }));
-    expect(await screen.findByRole("header", { name: "Quizzes" })).toBeTruthy();
-    expect(screen.getByRole("tab", { name: "Quizzes" }).props.accessibilityState.selected).toBe(true);
+    await fireEvent.press(await screen.findByRole("tab", { name: "Coleções" }));
+    expect(await screen.findByText("Nenhuma coleção ainda")).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Coleções" }).props.accessibilityState.selected).toBe(true);
   });
 
   it("o botão + abre a folha Adicionar com as opções de IA em Em breve (flag desligada)", async () => {
