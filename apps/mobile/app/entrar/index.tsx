@@ -6,7 +6,8 @@ export default function WelcomeRoute() {
   const router = useRouter();
   return (
     <WelcomeScreen
-      onEmail={() => router.push("/entrar/email")}
+      onStart={() => router.push("/entrar/criar-conta")}
+      onSignIn={() => router.push("/entrar/email")}
       onClose={() => (router.canGoBack() ? router.back() : router.replace("/"))}
     />
   );

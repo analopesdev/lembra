@@ -8,7 +8,6 @@ export default function Route() {
     <EmailScreen
       mode="signup"
       onSent={(email, name) => router.push({ pathname: "/entrar/codigo", params: { email, name } })}
-      onSwitch={() => router.replace("/entrar/email")}
       onBack={() => router.back()}
     />
   );

@@ -27,34 +27,31 @@ beforeEach(() => {
 describe("Entrar com e-mail", () => {
   it("valida o e-mail antes de chamar o servidor e envia em minúsculas", async () => {
     const onSent = jest.fn();
-    await render(<EmailScreen mode="signin" onSent={onSent} onSwitch={noop} onBack={noop} />);
+    await render(<EmailScreen mode="signin" onSent={onSent} onBack={noop} />);
     await fireEvent.changeText(screen.getByLabelText("E-mail"), "sem-arroba");
-    await press("Enviar código");
+    await press("Entrar");
     expect(screen.getByText("Digite um e-mail válido.")).toBeTruthy();
     expect(requestCode).not.toHaveBeenCalled();
     await fireEvent.changeText(screen.getByLabelText("E-mail"), " Ana@Email.com ");
-    await press("Enviar código");
+    await press("Entrar");
     expect(requestCode).toHaveBeenCalledWith("ana@email.com");
     expect(onSent).toHaveBeenCalledWith("ana@email.com", "");
   });
 
-  it("criar conta exige aceitar os termos e leva o nome", async () => {
+  it("criar conta leva o nome", async () => {
     const onSent = jest.fn();
-    await render(<EmailScreen mode="signup" onSent={onSent} onSwitch={noop} onBack={noop} />);
-    await fireEvent.changeText(screen.getByLabelText("Como quer ser chamada?"), "Ana");
+    await render(<EmailScreen mode="signup" onSent={onSent} onBack={noop} />);
+    await fireEvent.changeText(screen.getByLabelText("Nome"), "Ana");
     await fireEvent.changeText(screen.getByLabelText("E-mail"), "a@b.com");
-    await press("Criar conta");
-    expect(requestCode).not.toHaveBeenCalled();
-    await fireEvent.press(screen.getByRole("checkbox"));
-    await press("Criar conta");
+    await press("Criar minha conta");
     expect(onSent).toHaveBeenCalledWith("a@b.com", "Ana");
   });
 
   it("sem servidor mostra mensagem clara", async () => {
     requestCode.mockRejectedValue(new AuthFailure("unavailable"));
-    await render(<EmailScreen mode="signin" onSent={noop} onSwitch={noop} onBack={noop} />);
+    await render(<EmailScreen mode="signin" onSent={noop} onBack={noop} />);
     await fireEvent.changeText(screen.getByLabelText("E-mail"), "a@b.com");
-    await press("Enviar código");
+    await press("Entrar");
     expect(screen.getByText("Não foi possível falar com o servidor. Tente de novo.")).toBeTruthy();
   });
 });
