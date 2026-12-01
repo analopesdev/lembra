@@ -13,11 +13,13 @@ const FAMILY: Record<number, string> = {
   800: fonts.text.extrabold,
 };
 
+const DISPLAY: ReadonlySet<Variant> = new Set(["display", "pergunta", "titulo"]);
+
 /** Estilo de texto de uma variante da escala do kit (tamanho, altura de linha e espaçamento em px). */
 export function textStyle(variant: Variant): TextStyle {
   const v = scale[variant] as { size: number; lineHeight: number; weight: number; letterSpacing?: number };
   return {
-    fontFamily: FAMILY[v.weight] ?? fonts.text.regular,
+    fontFamily: DISPLAY.has(variant) ? fonts.display.semibold : (FAMILY[v.weight] ?? fonts.text.regular),
     fontSize: v.size,
     lineHeight: Math.round(v.size * v.lineHeight),
     letterSpacing: v.letterSpacing ? v.size * v.letterSpacing : 0,

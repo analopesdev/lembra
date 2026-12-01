@@ -5,7 +5,6 @@ import { useTheme } from "./useTheme";
 
 type Props = ViewProps & { tone?: "surface" | "tint" | "soft"; padded?: boolean };
 
-/** Cartão: fundo por cor, borda de 1 px, sem sombra (DESIGN.md). */
 export function Card({ tone = "surface", padded = true, style, ...rest }: Props) {
   const t = useTheme();
   const bg = tone === "tint" ? t.tint : tone === "soft" ? t.surfaceMuted : t.surface;
@@ -14,7 +13,11 @@ export function Card({ tone = "surface", padded = true, style, ...rest }: Props)
       {...rest}
       style={[
         styles.card,
-        { backgroundColor: bg, borderColor: tone === "tint" ? "transparent" : t.border },
+        {
+          backgroundColor: bg,
+          borderColor: tone === "tint" ? "transparent" : t.border,
+          boxShadow: t.shadowSm,
+        },
         padded && styles.padded,
         style,
       ]}

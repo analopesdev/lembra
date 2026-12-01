@@ -25,10 +25,10 @@ describe("Button", () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 
-  it("botão principal usa fundo azul aço com texto escuro (nunca branco)", () => {
-    expect(themes.claro.button).toBe("#5D91B8");
-    expect(themes.claro.onButton).toBe("#171D25");
-    expect(themes.escuro.onButton).toBe("#171D25");
+  it("botão principal usa o gradiente do protótipo com texto claro", () => {
+    expect([themes.claro.buttonStart, themes.claro.button]).toEqual(["#6AA6CF", "#3E6F94"]);
+    expect([themes.escuro.buttonStart, themes.escuro.button]).toEqual(["#4E86AE", "#2E577A"]);
+    expect(themes.claro.onButton).toBe("#FFFFFF");
   });
 });
 
