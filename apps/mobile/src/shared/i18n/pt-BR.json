@@ -447,50 +447,44 @@
   },
   "auth": {
     "email": "E-mail",
-    "name": "Como quer ser chamada?",
+    "name": "Nome",
     "or": "ou",
-    "accept": "Li e aceito os Termos de uso e a Política de privacidade.",
     "device": "Meu aparelho",
     "welcome": {
-      "title": "Estude menos. Lembre mais.",
-      "lead": "Revisões curtas, na hora certa, do seu próprio material.",
-      "email": "Continuar com e-mail",
-      "with": "Continuar com {{provider}}",
-      "later": "Agora não",
-      "terms": "Ao continuar, você aceita os Termos e a Privacidade."
+      "line1": "Estude menos.",
+      "line2Start": "Lembre ",
+      "highlight": "muito",
+      "line2End": " mais.",
+      "lead": "Revisões curtinhas, na hora certa — do seu próprio material.",
+      "start": "Bora começar 🐘",
+      "existing": "Já tenho conta",
+      "terms": "Ao continuar, você aceita os Termos e a Política."
     },
     "signin": {
       "title": "Entrar",
-      "heading": "Qual é o seu e-mail?",
-      "lead": "Enviamos um código de 6 dígitos. Não precisa de senha.",
-      "submit": "Enviar código",
-      "switch": "Ainda não tem conta? Criar conta"
+      "caption": "Que bom te ver de novo!",
+      "submit": "Entrar"
     },
     "signup": {
       "title": "Criar conta",
-      "heading": "Vamos começar",
-      "lead": "Sem senha: você entra sempre com um código enviado ao seu e-mail.",
-      "submit": "Criar conta",
-      "switch": "Já tem conta? Entrar"
+      "caption": "Vamos te conhecer! 🐘",
+      "submit": "Criar minha conta"
     },
     "code": {
       "title": "Confirmar e-mail",
-      "heading": "Confira seu e-mail",
-      "lead": "Enviamos um código para {{email}}.",
+      "lead": "Enviamos um código de 6 dígitos para",
       "label": "Código de 6 dígitos",
-      "resendIn": "Reenviar código em {{time}}",
-      "resend": "Reenviar código",
-      "change": "Trocar e-mail",
-      "openMail": "Abrir app de e-mail",
-      "spam": "Não chegou? Veja a caixa de spam.",
+      "missing": "Não chegou?",
+      "resendIn": "Reenviar em {{time}}",
+      "resend": "Reenviar",
       "confirm": "Confirmar"
     },
     "errors": {
       "invalid_email": "Digite um e-mail válido.",
-      "terms": "Aceite os termos para criar a conta.",
       "wrong_code": "Código errado ou expirado.",
       "too_soon": "Muitas tentativas. Aguarde um minuto.",
       "unavailable": "Não foi possível falar com o servidor. Tente de novo."
-    }
+    },
+    "with": "Continuar com {{provider}}"
   }
 }

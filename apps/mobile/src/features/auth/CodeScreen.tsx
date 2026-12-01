@@ -1,17 +1,20 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Linking, StyleSheet } from "react-native";
+import { Pressable, StyleSheet, TextInput, View } from "react-native";
 
 import { AuthFailure, session } from "@/data/auth";
-import { Button, Input, Text } from "@/shared/ui";
+import { Button, Num, Text } from "@/shared/ui";
+import { useTheme } from "@/shared/ui/useTheme";
 
 import { AuthScaffold } from "./parts";
 
 export const RESEND_SECONDS = 60;
+const DIGITS = 6;
 
 type Props = { email: string; name: string; onDone: () => void; onBack: () => void };
 
 export function CodeScreen({ email, name, onDone, onBack }: Props) {
+  const t = useTheme();
   const { t: tr } = useTranslation();
   const [code, setCode] = useState("");
   const [wait, setWait] = useState(RESEND_SECONDS);
@@ -28,7 +31,7 @@ export function CodeScreen({ email, name, onDone, onBack }: Props) {
     setError(tr(`auth.errors.${e instanceof AuthFailure ? e.reason : "unavailable"}`));
 
   const confirm = async () => {
-    if (code.length !== 6) {
+    if (code.length !== DIGITS) {
       setError(tr("auth.errors.wrong_code"));
       return;
     }
@@ -53,38 +56,88 @@ export function CodeScreen({ email, name, onDone, onBack }: Props) {
   return (
     <AuthScaffold
       title={tr("auth.code.title")}
-      heading={tr("auth.code.heading")}
-      lead={tr("auth.code.lead", { email })}
+      memoSize={80}
       onBack={onBack}
-    >
-      <Input
-        label={tr("auth.code.label")}
-        value={code}
-        onChangeText={(v) => setCode(v.replace(/\D/g, "").slice(0, 6))}
-        keyboardType="number-pad"
-        autoComplete="one-time-code"
-        maxLength={6}
-        error={error}
-      />
-      {wait > 0 ? (
-        <Text variant="label" tone="textMuted" style={styles.center}>
-          {tr("auth.code.resendIn", { time: `0:${String(wait).padStart(2, "0")}` })}
+      caption={
+        <Text variant="label" tone="textMuted" style={styles.sent}>
+          {tr("auth.code.lead")}
+          {"\n"}
+          <Text variant="label" style={styles.email}>
+            {email}
+          </Text>
         </Text>
-      ) : (
-        <Button label={tr("auth.code.resend")} variant="ghost" onPress={() => void resend()} />
-      )}
-      <Button label={tr("auth.code.change")} variant="ghost" onPress={onBack} />
-      <Button
-        label={tr("auth.code.openMail")}
-        variant="secondary"
-        onPress={() => void Linking.openURL("mailto:").catch(() => undefined)}
-      />
-      <Text variant="legenda" tone="textMuted" style={styles.center}>
-        {tr("auth.code.spam")}
-      </Text>
+      }
+    >
+      <View>
+        <View style={styles.otp} importantForAccessibility="no-hide-descendants">
+          {Array.from({ length: DIGITS }, (_, i) => {
+            const filled = i < code.length;
+            const current = i === code.length;
+            return (
+              <View
+                key={i}
+                style={[
+                  styles.box,
+                  { backgroundColor: t.surface, borderColor: filled || current ? t.button : t.border },
+                  (filled || current) && { boxShadow: t.focusRing },
+                ]}
+              >
+                <Num size={23}>{code[i] ?? ""}</Num>
+              </View>
+            );
+          })}
+        </View>
+        <TextInput
+          accessibilityLabel={tr("auth.code.label")}
+          value={code}
+          onChangeText={(v) => setCode(v.replace(/\D/g, "").slice(0, DIGITS))}
+          keyboardType="number-pad"
+          autoComplete="one-time-code"
+          autoFocus
+          caretHidden
+          style={styles.hidden}
+        />
+      </View>
+      {error ? (
+        <Text variant="label" tone="danger" accessibilityRole="alert" style={styles.sent}>
+          {error}
+        </Text>
+      ) : null}
       <Button label={tr("auth.code.confirm")} onPress={() => void confirm()} loading={busy} />
+      <View style={styles.resend}>
+        <Text variant="label" tone="textMuted">
+          {tr("auth.code.missing")}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled: wait > 0 }}
+          disabled={wait > 0}
+          onPress={() => void resend()}
+          hitSlop={12}
+        >
+          <Text variant="label" tone="link" style={styles.email}>
+            {wait > 0
+              ? tr("auth.code.resendIn", { time: `0:${String(wait).padStart(2, "0")}` })
+              : tr("auth.code.resend")}
+          </Text>
+        </Pressable>
+      </View>
     </AuthScaffold>
   );
 }
 
-const styles = StyleSheet.create({ center: { textAlign: "center" } });
+const styles = StyleSheet.create({
+  sent: { textAlign: "center" },
+  email: { fontWeight: "700" },
+  otp: { flexDirection: "row", justifyContent: "center", gap: 9 },
+  box: {
+    width: 44,
+    height: 54,
+    borderRadius: 14,
+    borderWidth: 1.6,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  hidden: { ...StyleSheet.absoluteFill, opacity: 0.01 },
+  resend: { flexDirection: "row", justifyContent: "center", gap: 4 },
+});

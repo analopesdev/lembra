@@ -92,7 +92,7 @@ export function Memo({ size = 64, mood = "bob" }: { size?: number; mood?: MemoMo
       style={{ width: size, height: size, transform }}
     >
       <Svg width={size} height={size} viewBox="0 0 120 120">
-        <Ellipse cx={60} cy={112} rx={30} ry={6} fill={t.track} />
+        <Ellipse cx={60} cy={112} rx={30} ry={6} fill={t.memoShadow} />
         <Ellipse cx={34} cy={56} rx={20} ry={24} fill={t.button} />
         <Ellipse cx={37} cy={56} rx={12} ry={15} fill={t.buttonStart} />
         <Ellipse cx={86} cy={56} rx={20} ry={24} fill={t.button} />

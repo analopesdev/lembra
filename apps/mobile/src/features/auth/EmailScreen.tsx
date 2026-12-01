@@ -1,29 +1,25 @@
-import { Check } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { AuthFailure, session } from "@/data/auth";
-import { Button, Icon, Input, Text } from "@/shared/ui";
-import { space } from "@/shared/ui/theme";
+import { Button, Input, Text } from "@/shared/ui";
 import { useTheme } from "@/shared/ui/useTheme";
 
-import { AuthScaffold, SocialButtons } from "./parts";
+import { AuthScaffold, Caption } from "./parts";
 
 type Props = {
   mode: "signin" | "signup";
   onSent: (email: string, name: string) => void;
-  onSwitch: () => void;
   onBack: () => void;
 };
 
-export function EmailScreen({ mode, onSent, onSwitch, onBack }: Props) {
+export function EmailScreen({ mode, onSent, onBack }: Props) {
   const t = useTheme();
   const { t: tr } = useTranslation();
   const signup = mode === "signup";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
 
@@ -31,10 +27,6 @@ export function EmailScreen({ mode, onSent, onSwitch, onBack }: Props) {
     const address = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
       setError(tr("auth.errors.invalid_email"));
-      return;
-    }
-    if (signup && !accepted) {
-      setError(tr("auth.errors.terms"));
       return;
     }
     setError(undefined);
@@ -53,8 +45,7 @@ export function EmailScreen({ mode, onSent, onSwitch, onBack }: Props) {
   return (
     <AuthScaffold
       title={tr(`auth.${mode}.title`)}
-      heading={tr(`auth.${mode}.heading`)}
-      lead={tr(`auth.${mode}.lead`)}
+      caption={<Caption>{tr(`auth.${mode}.caption`)}</Caption>}
       onBack={onBack}
     >
       {signup ? <Input label={tr("auth.name")} value={name} onChangeText={setName} maxLength={60} /> : null}
@@ -68,54 +59,36 @@ export function EmailScreen({ mode, onSent, onSwitch, onBack }: Props) {
         onSubmitEditing={() => void send()}
         error={error}
       />
+      <Button label={tr(`auth.${mode}.submit`)} onPress={() => void send()} loading={busy} />
       {signup ? (
-        <Pressable
-          accessibilityRole="checkbox"
-          accessibilityLabel={tr("auth.accept")}
-          accessibilityState={{ checked: accepted }}
-          onPress={() => setAccepted((v) => !v)}
-          style={styles.accept}
-        >
-          <View
-            style={[
-              styles.box,
-              {
-                borderColor: accepted ? t.button : t.border,
-                backgroundColor: accepted ? t.button : t.surface,
-              },
-            ]}
-          >
-            {accepted ? <Icon icon={Check} size={16} color="onButton" strokeWidth={3} /> : null}
-          </View>
-          <Text variant="label" style={styles.flex}>
-            {tr("auth.accept")}
+        <View style={styles.or}>
+          <View style={[styles.rule, { backgroundColor: t.border }]} />
+          <Text variant="legenda" tone="textMuted" style={styles.orText}>
+            {tr("auth.or")}
           </Text>
-        </Pressable>
+          <View style={[styles.rule, { backgroundColor: t.border }]} />
+        </View>
       ) : null}
-      <Button
-        label={tr(signup ? "auth.signup.submit" : "auth.signin.submit")}
-        onPress={() => void send()}
-        loading={busy}
-      />
-      <Text variant="legenda" tone="textMuted" style={styles.center}>
-        {tr("auth.or")}
-      </Text>
-      <SocialButtons />
-      <Button label={tr(`auth.${mode}.switch`)} variant="ghost" onPress={onSwitch} />
+      {signup ? (
+        <View style={styles.social}>
+          {["Apple", "Google"].map((provider) => (
+            <Button
+              key={provider}
+              label={tr("auth.with", { provider })}
+              variant="secondary"
+              disabled
+              accessibilityLabel={`${tr("auth.with", { provider })}, ${tr("add.soon")}`}
+            />
+          ))}
+        </View>
+      ) : null}
     </AuthScaffold>
   );
 }
 
 const styles = StyleSheet.create({
-  accept: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 44 },
-  box: {
-    width: 24,
-    height: 24,
-    borderRadius: 8,
-    borderWidth: 2,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  flex: { flex: 1 },
-  center: { textAlign: "center" },
+  or: { flexDirection: "row", alignItems: "center", gap: 10 },
+  rule: { flex: 1, height: 1 },
+  orText: { fontWeight: "700" },
+  social: { gap: 10 },
 });

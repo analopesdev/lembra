@@ -1,6 +1,8 @@
 import { useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 
+import { CodeScreen, EmailScreen, WelcomeScreen } from "@/features/auth";
+
 import { CollectionDetailView, CollectionsListView, NewCollectionView } from "@/features/collections";
 import { SAMPLE_TODAY, TodayView } from "@/features/today";
 import { BottomNav } from "@/shared/ui";
@@ -58,7 +60,15 @@ export default function ProtoPreview() {
   );
   return (
     <View style={{ width: 390, height: 844, overflow: "hidden", backgroundColor: t.background }}>
-      {s === "colecoes" ? (
+      {s === "entrar" ? (
+        <WelcomeScreen onStart={noop} onSignIn={noop} onClose={noop} />
+      ) : s === "entrarEmail" ? (
+        <EmailScreen mode="signin" onSent={noop} onBack={noop} />
+      ) : s === "criarConta" ? (
+        <EmailScreen mode="signup" onSent={noop} onBack={noop} />
+      ) : s === "codigo" ? (
+        <CodeScreen email="ana.lopes@email.com" name="Ana" onDone={noop} onBack={noop} />
+      ) : s === "colecoes" ? (
         <>
           <CollectionsListView collections={collections} onOpen={noop} onCreate={noop} />
           {nav("colecoes")}

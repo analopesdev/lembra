@@ -22,7 +22,9 @@ export function Input({ label, hint, error, trailing, minLines, onFocus, onBlur,
   const border = error ? t.danger : focused ? t.button : t.border;
   return (
     <View style={styles.wrap}>
-      <Text variant="label">{label}</Text>
+      <Text variant="label" style={styles.label}>
+        {label}
+      </Text>
       <View
         style={[
           styles.field,
@@ -64,6 +66,7 @@ export function Input({ label, hint, error, trailing, minLines, onFocus, onBlur,
 }
 
 const styles = StyleSheet.create({
+  label: { fontWeight: "700", marginLeft: 2 },
   wrap: { gap: space.sm },
   field: {
     borderRadius: radius.md,
