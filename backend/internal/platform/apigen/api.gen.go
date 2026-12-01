@@ -57,6 +57,14 @@ func (e HealthStatus) Valid() bool {
 	}
 }
 
+// AuthTokens defines model for AuthTokens.
+type AuthTokens struct {
+	AccessExpiresAt time.Time          `json:"accessExpiresAt"`
+	AccessToken     string             `json:"accessToken"`
+	RefreshToken    string             `json:"refreshToken"`
+	UserId          openapi_types.UUID `json:"userId"`
+}
+
 // CreateMediaRequest defines model for CreateMediaRequest.
 type CreateMediaRequest struct {
 	ByteSize    int64  `json:"byteSize"`
@@ -77,6 +85,11 @@ type Health struct {
 
 // HealthStatus defines model for Health.Status.
 type HealthStatus string
+
+// LoginCodeRequest defines model for LoginCodeRequest.
+type LoginCodeRequest struct {
+	Email string `json:"email"`
+}
 
 // MediaDownload defines model for MediaDownload.
 type MediaDownload struct {
@@ -102,11 +115,47 @@ type Problem struct {
 	Type     *string `json:"type,omitempty"`
 }
 
+// RefreshRequest defines model for RefreshRequest.
+type RefreshRequest struct {
+	RefreshToken string `json:"refreshToken"`
+}
+
+// VerifyCodeRequest defines model for VerifyCodeRequest.
+type VerifyCodeRequest struct {
+	Code   string  `json:"code"`
+	Device *string `json:"device,omitempty"`
+	Email  string  `json:"email"`
+}
+
+// RequestLoginCodeJSONRequestBody defines body for RequestLoginCode for application/json ContentType.
+type RequestLoginCodeJSONRequestBody = LoginCodeRequest
+
+// RefreshSessionJSONRequestBody defines body for RefreshSession for application/json ContentType.
+type RefreshSessionJSONRequestBody = RefreshRequest
+
+// SignOutJSONRequestBody defines body for SignOut for application/json ContentType.
+type SignOutJSONRequestBody = RefreshRequest
+
+// VerifyLoginCodeJSONRequestBody defines body for VerifyLoginCode for application/json ContentType.
+type VerifyLoginCodeJSONRequestBody = VerifyCodeRequest
+
 // CreateMediaUploadJSONRequestBody defines body for CreateMediaUpload for application/json ContentType.
 type CreateMediaUploadJSONRequestBody = CreateMediaRequest
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
+	// RequestLoginCode Envia um código de acesso por e-mail
+	// (POST /v1/auth/code)
+	RequestLoginCode(w http.ResponseWriter, r *http.Request)
+	// RefreshSession Troca o refresh token por um novo par
+	// (POST /v1/auth/refresh)
+	RefreshSession(w http.ResponseWriter, r *http.Request)
+	// SignOut Encerra a sessão do aparelho
+	// (POST /v1/auth/signout)
+	SignOut(w http.ResponseWriter, r *http.Request)
+	// VerifyLoginCode Troca o código por tokens
+	// (POST /v1/auth/verify)
+	VerifyLoginCode(w http.ResponseWriter, r *http.Request)
 	// GetHealth Verifica se a API está no ar
 	// (GET /v1/health)
 	GetHealth(w http.ResponseWriter, r *http.Request)
@@ -126,6 +175,62 @@ type ServerInterfaceWrapper struct {
 }
 
 type MiddlewareFunc func(http.Handler) http.Handler
+
+// RequestLoginCode operation middleware
+func (siw *ServerInterfaceWrapper) RequestLoginCode(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RequestLoginCode(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RefreshSession operation middleware
+func (siw *ServerInterfaceWrapper) RefreshSession(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RefreshSession(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SignOut operation middleware
+func (siw *ServerInterfaceWrapper) SignOut(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SignOut(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// VerifyLoginCode operation middleware
+func (siw *ServerInterfaceWrapper) VerifyLoginCode(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.VerifyLoginCode(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
 
 // GetHealth operation middleware
 func (siw *ServerInterfaceWrapper) GetHealth(w http.ResponseWriter, r *http.Request) {
@@ -304,6 +409,10 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/health", wrapper.GetHealth)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/media", wrapper.CreateMediaUpload)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/media/{id}", wrapper.GetMedia)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/auth/code", wrapper.RequestLoginCode)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/auth/verify", wrapper.VerifyLoginCode)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/auth/refresh", wrapper.RefreshSession)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/auth/signout", wrapper.SignOut)
 
 	return m
 }
@@ -313,19 +422,24 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
+	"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",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/analopesdev/lembra/backend/internal/kernel"
+	authapp "github.com/analopesdev/lembra/backend/internal/modules/auth/app"
 )
 
 // WriteError traduz um erro para problem+json (RFC 9457). É o único lugar que faz isso.
@@ -14,6 +15,9 @@ func WriteError(w http.ResponseWriter, r *http.Request, err error) {
 	status, title := http.StatusInternalServerError, "Erro interno"
 	detail := ""
 	switch {
+	case errors.Is(err, authapp.ErrTooSoon):
+		status, title = http.StatusTooManyRequests, "Muitas tentativas"
+		w.Header().Set("Retry-After", "60")
 	case errors.Is(err, kernel.ErrNotFound):
 		status, title = http.StatusNotFound, "Não encontrado"
 	case errors.Is(err, kernel.ErrInvalidInput):
