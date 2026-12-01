@@ -136,7 +136,7 @@
     "namePlaceholder": "Ex.: Anatomia I",
     "icon": "Ícone",
     "color": "Cor",
-    "exam": "Data da prova (opcional)",
+    "exam": "Data da prova · opcional",
     "examPlaceholder": "DD/MM/AAAA",
     "examHint": "Perto da prova, o Lembra aumenta a meta de memória desta coleção.",
     "create": "Criar coleção",
@@ -175,7 +175,9 @@
       "ready_count_other": "{{count}} cards prontos",
       "cardsSection": "Cards · {{count}}",
       "drafts": "Revisar rascunhos",
-      "dueToday": "hoje"
+      "dueToday": "hoje",
+      "seeAll": "Ver todos · {{count}} →",
+      "draft": "rascunho"
     },
     "delete": {
       "title": "Excluir coleção?",
@@ -185,10 +187,26 @@
     },
     "statCollections": "coleções",
     "statDue": "para hoje",
-    "statCards": "cards no total",
+    "statCards": "cards",
     "cardsCount_one": "{{count}} card",
     "cardsCount_other": "{{count}} cards",
-    "retainedLabel": "{{name}}: {{pct}}% retido"
+    "retainedLabel": "{{name}}: {{pct}}% retido",
+    "noExam": "Sem prova marcada",
+    "icons": {
+      "bone": "Osso",
+      "heart": "Coração",
+      "flask": "Frasco",
+      "brain": "Cérebro",
+      "book": "Livro"
+    },
+    "examShort": "Prova {{count}}d",
+    "cards": {
+      "title": "Cards · {{name}}",
+      "all": "Todos",
+      "due": "Para hoje",
+      "mastered": "Dominados",
+      "draft": "Rascunhos"
+    }
   },
   "card": {
     "newTitle": "Novo card",

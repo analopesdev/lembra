@@ -6,14 +6,22 @@ import { formatExamDate, maskExamDate, parseExamDate, validateName } from "@/dom
 import { diffDays, studyDayOf } from "@/domain/study-day/study-day";
 import type { Collection, CollectionIconName, CollectionTone } from "@/domain/types";
 
+import { ConfirmSheet } from "@/shared/ui";
+
 import { DEFAULT_COLLECTION_ICON, DEFAULT_COLLECTION_TONE } from "./icons";
 import { NewCollectionView } from "./NewCollectionView";
 
-type Props = { onDone: () => void; onBack: () => void; collectionId?: string };
+type Props = {
+  onDone: () => void;
+  onBack: () => void;
+  onDeleted?: () => void;
+  collectionId?: string;
+};
 
 const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-export function NewCollectionScreen({ onDone, onBack, collectionId }: Props) {
+export function NewCollectionScreen({ onDone, onBack, onDeleted, collectionId }: Props) {
+  const [confirming, setConfirming] = useState(false);
   const { t } = useTranslation();
   const [original, setOriginal] = useState<Collection | null>(null);
   const [name, setName] = useState("");
@@ -78,24 +86,55 @@ export function NewCollectionScreen({ onDone, onBack, collectionId }: Props) {
     }
   };
 
+  const remove = async () => {
+    if (!collectionId) return;
+    setBusy(true);
+    try {
+      const c = await getContainer();
+      await c.cards.softDeleteByCollection(collectionId);
+      await c.collections.softDelete(collectionId);
+      setConfirming(false);
+      onDeleted?.();
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
-    <NewCollectionView
-      name={name}
-      onName={setName}
-      icon={icon}
-      onIcon={setIcon}
-      tone={tone}
-      onTone={setTone}
-      exam={exam}
-      onExam={(v) => setExam(maskExamDate(v))}
-      examDaysLeft={daysLeft !== null && daysLeft >= 0 ? daysLeft : null}
-      nameError={nameError}
-      examError={examError}
-      busy={busy}
-      title={editing ? t("collection.editTitle") : undefined}
-      submitLabel={editing ? t("collection.saveChanges") : undefined}
-      onSubmit={() => void submit()}
-      onBack={onBack}
-    />
+    <>
+      <NewCollectionView
+        onDelete={editing ? () => setConfirming(true) : undefined}
+        name={name}
+        onName={setName}
+        icon={icon}
+        onIcon={(nextIcon, nextTone) => {
+          setIcon(nextIcon);
+          setTone(nextTone);
+        }}
+        tone={tone}
+        exam={exam}
+        onExam={(v) => setExam(maskExamDate(v))}
+        examDaysLeft={daysLeft !== null && daysLeft >= 0 ? daysLeft : null}
+        nameError={nameError}
+        examError={examError}
+        busy={busy}
+        title={editing ? t("collection.editTitle") : undefined}
+        submitLabel={editing ? t("collection.saveChanges") : undefined}
+        onSubmit={() => void submit()}
+        onBack={onBack}
+      />
+      <ConfirmSheet
+        visible={confirming}
+        title={t("collection.delete.title")}
+        message={t("collection.delete.message", { name: original?.name ?? "" })}
+        confirmLabel={t("collection.delete.confirm")}
+        cancelLabel={t("common.cancel")}
+        dismissLabel={t("common.close")}
+        destructive
+        busy={busy}
+        onConfirm={() => void remove()}
+        onCancel={() => setConfirming(false)}
+      />
+    </>
   );
 }

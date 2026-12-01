@@ -1,17 +1,18 @@
 import { contrastOf } from "@/domain/collection/color";
 import type { CollectionTone } from "@/domain/types";
-import { DEFAULT_GLYPH, GLYPH_BACKGROUNDS, GLYPH_INK, type Colors } from "@/shared/ui";
+import { GLYPH_INK, type Colors } from "@/shared/ui";
 
-export { GLYPH_NAMES as ICON_ORDER } from "@/shared/ui";
-
-export const DEFAULT_COLLECTION_ICON = DEFAULT_GLYPH;
-export const TONE_ORDER: readonly CollectionTone[] = GLYPH_BACKGROUNDS;
-export const DEFAULT_COLLECTION_TONE: CollectionTone = GLYPH_BACKGROUNDS[0] ?? "";
+export const ICON_CHOICES = [
+  { icon: "bone", tone: "tint" },
+  { icon: "heart", tone: "collection2" },
+  { icon: "flask", tone: "collection3" },
+  { icon: "brain", tone: "tint" },
+  { icon: "book", tone: "collection2" },
+] as const;
+export const DEFAULT_COLLECTION_ICON = ICON_CHOICES[0].icon;
+export const DEFAULT_COLLECTION_TONE: CollectionTone = ICON_CHOICES[0].tone;
 
 const LEGACY_ICONS: Record<string, string> = {
-  bone: "bandaid",
-  heart: "heart",
-  flask: "droplet",
   help: "lightbulb",
   chart: "trophy",
   copy: "book",

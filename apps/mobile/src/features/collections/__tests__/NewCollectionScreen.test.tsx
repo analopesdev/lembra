@@ -9,10 +9,12 @@ import { NewCollectionScreen } from "../NewCollectionScreen";
 
 const mockState: { repo: InMemoryCollectionsRepository | null } = { repo: null };
 let mockSeq = 0;
+const mockCards: { current: unknown } = { current: null };
 jest.mock("@/data/container", () => ({
   getContainer: () =>
     Promise.resolve({
       collections: mockState.repo,
+      cards: mockCards.current,
       now: () => new Date("2026-03-10T13:00:00Z"),
       newId: () => `col-${mockSeq++}`,
     }),
@@ -47,20 +49,17 @@ describe("NewCollectionScreen", () => {
     const { repo, onDone } = setup();
     await render(<NewCollectionScreen onDone={onDone} onBack={() => undefined} />);
     await fireEvent.changeText(screen.getByLabelText("Nome"), "  Anatomia   I ");
-    await fireEvent.press(screen.getByRole("button", { name: "Ícone e cor" }));
-    await fireEvent.press(await screen.findByRole("radio", { name: "Ícone droplet" }));
-    await fireEvent.press(screen.getByRole("radio", { name: "Cor 4" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Pronto" }));
-    await fireEvent.changeText(screen.getByLabelText("Data da prova (opcional)"), "04122026");
-    expect(screen.getByLabelText("Data da prova (opcional)").props.value).toBe("04/12/2026");
+    await fireEvent.press(screen.getByRole("radio", { name: "Frasco" }));
+    await fireEvent.changeText(screen.getByLabelText("Data da prova · opcional"), "04122026");
+    expect(screen.getByLabelText("Data da prova · opcional").props.value).toBe("04/12/2026");
     expect(screen.getByText(/Prova em \d+ dias/)).toBeTruthy();
     await submit();
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     const saved = await repo.get("col-0");
     expect(saved).toMatchObject({
       name: "Anatomia I",
-      icon: "droplet",
-      tone: "#cecbfb",
+      icon: "flask",
+      tone: "collection3",
       examDay: "2026-12-04",
       deletedAt: null,
     });
@@ -71,10 +70,10 @@ describe("NewCollectionScreen", () => {
     const { onDone } = setup();
     await render(<NewCollectionScreen onDone={onDone} onBack={() => undefined} />);
     await fireEvent.changeText(screen.getByLabelText("Nome"), "Fisiologia");
-    await fireEvent.changeText(screen.getByLabelText("Data da prova (opcional)"), "31022027");
+    await fireEvent.changeText(screen.getByLabelText("Data da prova · opcional"), "31022027");
     await submit();
     expect(await screen.findByText("Use o formato DD/MM/AAAA.")).toBeTruthy();
-    await fireEvent.changeText(screen.getByLabelText("Data da prova (opcional)"), "01012020");
+    await fireEvent.changeText(screen.getByLabelText("Data da prova · opcional"), "01012020");
     await submit();
     expect(await screen.findByText("A data da prova não pode ser no passado.")).toBeTruthy();
     expect(onDone).not.toHaveBeenCalled();
@@ -113,7 +112,7 @@ describe("NewCollectionScreen: edição", () => {
     await render(<NewCollectionScreen collectionId="col-x" onDone={onDone} onBack={() => undefined} />);
     expect(await screen.findByText("Editar coleção")).toBeTruthy();
     await waitFor(() => expect(screen.getByLabelText("Nome").props.value).toBe("Anatomia I"));
-    expect(screen.getByLabelText("Data da prova (opcional)").props.value).toBe("04/12/2026");
+    expect(screen.getByLabelText("Data da prova · opcional").props.value).toBe("04/12/2026");
     await fireEvent.changeText(screen.getByLabelText("Nome"), "Anatomia II");
     await act(async () => fireEvent.press(await screen.findByRole("button", { name: "Salvar alterações" })));
     await waitFor(() => expect(onDone).toHaveBeenCalled());
@@ -133,7 +132,7 @@ describe("NewCollectionScreen: edição", () => {
     const { repo, onDone } = await seed({ examDay: "2026-03-01" });
     await render(<NewCollectionScreen collectionId="col-x" onDone={onDone} onBack={() => undefined} />);
     await waitFor(() =>
-      expect(screen.getByLabelText("Data da prova (opcional)").props.value).toBe("01/03/2026"),
+      expect(screen.getByLabelText("Data da prova · opcional").props.value).toBe("01/03/2026"),
     );
     await fireEvent.changeText(screen.getByLabelText("Nome"), "Renomeada");
     await act(async () => fireEvent.press(await screen.findByRole("button", { name: "Salvar alterações" })));
@@ -145,13 +144,36 @@ describe("NewCollectionScreen: edição", () => {
     const { repo, onDone } = await seed();
     await render(<NewCollectionScreen collectionId="col-x" onDone={onDone} onBack={() => undefined} />);
     await waitFor(() => expect(screen.getByLabelText("Nome").props.value).toBe("Anatomia I"));
-    await fireEvent.changeText(screen.getByLabelText("Data da prova (opcional)"), "01012020");
+    await fireEvent.changeText(screen.getByLabelText("Data da prova · opcional"), "01012020");
     await act(async () => fireEvent.press(await screen.findByRole("button", { name: "Salvar alterações" })));
     expect(await screen.findByText("A data da prova não pode ser no passado.")).toBeTruthy();
     expect(onDone).not.toHaveBeenCalled();
-    await fireEvent.changeText(screen.getByLabelText("Data da prova (opcional)"), "");
+    await fireEvent.changeText(screen.getByLabelText("Data da prova · opcional"), "");
     await act(async () => fireEvent.press(await screen.findByRole("button", { name: "Salvar alterações" })));
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     expect((await repo.get("col-x"))?.examDay).toBeNull();
+  });
+
+  it("excluir pede confirmação e apaga a coleção e os cards", async () => {
+    const { repo } = await seed();
+    const cards = { softDeleteByCollection: jest.fn(async () => 0) };
+    mockCards.current = cards;
+    const onDeleted = jest.fn();
+    await render(
+      <NewCollectionScreen
+        collectionId="col-x"
+        onDone={jest.fn()}
+        onBack={jest.fn()}
+        onDeleted={onDeleted}
+      />,
+    );
+    await waitFor(() => expect(screen.getByLabelText("Nome").props.value).toBe("Anatomia I"));
+    await fireEvent.press(screen.getByRole("button", { name: "Excluir coleção" }));
+    await act(async () =>
+      fireEvent.press(await screen.findByRole("button", { name: "Excluir coleção e cards" })),
+    );
+    await waitFor(() => expect(onDeleted).toHaveBeenCalled());
+    expect(cards.softDeleteByCollection).toHaveBeenCalledWith("col-x");
+    expect(await repo.get("col-x")).toBeNull();
   });
 });

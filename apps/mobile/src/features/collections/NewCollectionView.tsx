@@ -1,23 +1,21 @@
-import { Check, ChevronLeft, ChevronRight } from "lucide-react-native";
-import { useState } from "react";
+import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import type { CollectionIconName, CollectionTone } from "@/domain/types";
-import { Button, Card, Icon, Input, Sheet, Text } from "@/shared/ui";
-import { radius, space } from "@/shared/ui/theme";
+import { Button, Input, KeyboardScroll, LembraIcon, ScreenHeader, Stagger, Text } from "@/shared/ui";
+import { fonts, space } from "@/shared/ui/theme";
 import { useTheme } from "@/shared/ui/useTheme";
 
 import { CollectionGlyph } from "./CollectionGlyph";
-import { ICON_ORDER, TONE_ORDER, resolveCollectionIcon, toneColors } from "./icons";
+import { ICON_CHOICES, toneColors } from "./icons";
 
 type Props = {
   name: string;
   onName: (v: string) => void;
   icon: CollectionIconName;
-  onIcon: (v: CollectionIconName) => void;
   tone: CollectionTone;
-  onTone: (v: CollectionTone) => void;
+  onIcon: (icon: CollectionIconName, tone: CollectionTone) => void;
   exam: string;
   onExam: (v: string) => void;
   examDaysLeft: number | null;
@@ -28,189 +26,142 @@ type Props = {
   submitLabel?: string;
   onSubmit: () => void;
   onBack: () => void;
+  onDelete?: () => void;
 };
 
 export function NewCollectionView(p: Props) {
   const t = useTheme();
   const { t: tr } = useTranslation();
   const tone = toneColors(p.tone, t);
-  const [picking, setPicking] = useState(false);
   const examLine =
     p.examDaysLeft === null
-      ? null
+      ? tr("collection.noExam")
       : p.examDaysLeft === 0
         ? tr("collection.examToday")
         : tr("collection.examIn", { count: p.examDaysLeft });
   return (
-    <ScrollView
-      style={{ backgroundColor: t.background }}
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-    >
-      <View style={styles.header}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={tr("collection.back")}
-          onPress={p.onBack}
-          style={[styles.back, { borderColor: t.border, backgroundColor: t.surface }]}
-        >
-          <Icon icon={ChevronLeft} size={20} strokeWidth={2.2} />
-        </Pressable>
-        <Text variant="titulo" accessibilityRole="header" style={styles.title}>
-          {p.title ?? tr("collection.newTitle")}
-        </Text>
-        <View style={styles.spacer} />
-      </View>
-
-      <Card tone="tint" style={styles.preview}>
-        <View style={[styles.previewIcon, { backgroundColor: tone.bg }]}>
-          <CollectionGlyph name={p.icon} size={26} color={tone.fg} />
-        </View>
-        <View style={styles.previewText}>
-          <Text variant="subtitulo" style={styles.previewName} numberOfLines={1}>
-            {p.name.trim() === "" ? tr("collection.namePlaceholder") : p.name}
-          </Text>
-          {examLine ? (
-            <Text variant="label" tone="onTint" style={styles.examLine}>
-              {examLine}
-            </Text>
-          ) : null}
-        </View>
-      </Card>
-
-      <Input
-        label={tr("collection.name")}
-        value={p.name}
-        onChangeText={p.onName}
-        placeholder={tr("collection.namePlaceholder")}
-        error={p.nameError}
-        maxLength={80}
-      />
-
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={tr("collection.iconAndColor")}
-        onPress={() => setPicking(true)}
-        style={[styles.pickRow, { borderColor: t.border, backgroundColor: t.surface }]}
-      >
-        <View style={[styles.pickIcon, { backgroundColor: tone.bg }]}>
-          <CollectionGlyph name={p.icon} size={22} color={tone.fg} />
-        </View>
-        <Text variant="corpo" style={styles.flex}>
-          {tr("collection.iconAndColor")}
-        </Text>
-        <Icon icon={ChevronRight} size={18} color="textMuted" />
-      </Pressable>
-
-      <Sheet visible={picking} onClose={() => setPicking(false)} closeLabel={tr("collection.pickerClose")}>
-        <Text variant="subtitulo">{tr("collection.color")}</Text>
-        <View accessibilityRole="radiogroup" style={styles.swatches}>
-          {TONE_ORDER.map((name, i) => {
-            const on = name === p.tone;
-            const c = toneColors(name, t);
-            return (
-              <Pressable
-                key={name}
-                accessibilityRole="radio"
-                accessibilityLabel={tr("collection.colorOption", { n: i + 1 })}
-                accessibilityState={{ selected: on }}
-                onPress={() => p.onTone(name)}
-                style={[
-                  styles.swatch,
-                  { backgroundColor: c.bg, borderColor: on ? t.button : t.border, borderWidth: on ? 2 : 1 },
-                ]}
-              >
-                {on ? <Check size={16} strokeWidth={3} color={c.fg} /> : null}
-              </Pressable>
-            );
-          })}
-        </View>
-        <Text variant="subtitulo">{tr("collection.icon")}</Text>
-        <ScrollView nestedScrollEnabled style={styles.iconScroll}>
-          <View accessibilityRole="radiogroup" style={styles.iconGridInner}>
-            {ICON_ORDER.map((name) => {
-              const on = name === resolveCollectionIcon(p.icon);
-              return (
-                <Pressable
-                  key={name}
-                  accessibilityRole="radio"
-                  accessibilityLabel={tr("collection.iconOption", { name })}
-                  accessibilityState={{ selected: on }}
-                  onPress={() => p.onIcon(name)}
-                  style={[
-                    styles.iconBtn,
-                    {
-                      backgroundColor: on ? tone.bg : t.surface,
-                      borderColor: on ? t.button : t.border,
-                      borderWidth: on ? 2 : 1,
-                    },
-                  ]}
-                >
-                  <CollectionGlyph name={name} size={22} color={on ? tone.fg : "text"} />
-                </Pressable>
-              );
-            })}
+    <View style={[styles.screen, { backgroundColor: t.background }]}>
+      <KeyboardScroll style={styles.flex} contentContainerStyle={styles.content}>
+        <Stagger>
+          <ScreenHeader
+            title={p.title ?? tr("collection.newTitle")}
+            backLabel={tr("collection.back")}
+            onBack={p.onBack}
+          />
+          <View style={[styles.preview, { borderColor: t.border, boxShadow: t.shadowSm }]}>
+            <LinearGradient
+              colors={[t.tint, t.surface]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
+            <View style={[styles.previewIcon, { backgroundColor: t.surface }]}>
+              <CollectionGlyph name={p.icon} size={26} color={tone.fg} />
+            </View>
+            <View style={styles.flex}>
+              <Text numberOfLines={1} style={styles.previewName}>
+                {p.name.trim() === "" ? tr("collection.namePlaceholder") : p.name}
+              </Text>
+              <Text variant="label" tone="textMuted">
+                {examLine}
+              </Text>
+            </View>
           </View>
-        </ScrollView>
-        <Button label={tr("collection.pickerDone")} onPress={() => setPicking(false)} />
-      </Sheet>
-
-      <Input
-        label={tr("collection.exam")}
-        value={p.exam}
-        onChangeText={p.onExam}
-        placeholder={tr("collection.examPlaceholder")}
-        keyboardType="number-pad"
-        hint={tr("collection.examHint")}
-        error={p.examError}
-      />
-
-      <View style={styles.flex} />
-      <Button label={p.submitLabel ?? tr("collection.create")} onPress={p.onSubmit} loading={p.busy} />
-    </ScrollView>
+          <Input
+            label={tr("collection.name")}
+            value={p.name}
+            onChangeText={p.onName}
+            placeholder={tr("collection.namePlaceholder")}
+            error={p.nameError}
+            maxLength={80}
+          />
+          <View style={styles.group}>
+            <Text variant="label">{tr("collection.icon")}</Text>
+            <View accessibilityRole="radiogroup" style={styles.icons}>
+              {ICON_CHOICES.map((choice) => {
+                const on = choice.icon === p.icon;
+                return (
+                  <Pressable
+                    key={choice.icon}
+                    accessibilityRole="radio"
+                    accessibilityLabel={tr(`collection.icons.${choice.icon}`)}
+                    accessibilityState={{ selected: on }}
+                    onPress={() => p.onIcon(choice.icon, choice.tone)}
+                    style={[
+                      styles.iconOption,
+                      { backgroundColor: on ? t.tint : t.surface, borderColor: on ? t.button : t.border },
+                    ]}
+                  >
+                    <LembraIcon name={choice.icon} size={22} />
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+          <Input
+            label={tr("collection.exam")}
+            value={p.exam}
+            onChangeText={p.onExam}
+            placeholder={tr("collection.examPlaceholder")}
+            keyboardType="number-pad"
+            error={p.examError}
+          />
+          <View
+            style={[
+              styles.info,
+              { backgroundColor: t.surface, borderColor: t.border, boxShadow: t.shadowSm },
+            ]}
+          >
+            <LembraIcon name="target" size={20} color="link" />
+            <Text variant="label" tone="textMuted" style={styles.flex}>
+              {tr("collection.examHint")}
+            </Text>
+          </View>
+          {p.onDelete ? (
+            <Button label={tr("collection.delete.action")} variant="ghost" onPress={p.onDelete} />
+          ) : null}
+        </Stagger>
+      </KeyboardScroll>
+      <View style={styles.footer}>
+        <Button label={p.submitLabel ?? tr("collection.create")} onPress={p.onSubmit} loading={p.busy} />
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1, paddingTop: 56, paddingHorizontal: space.xl, paddingBottom: 28, gap: 22 },
+  screen: { flex: 1 },
   flex: { flex: 1 },
-  header: { flexDirection: "row", alignItems: "center", gap: space.md },
-  back: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  title: { flex: 1, textAlign: "center", fontSize: 20 },
-  spacer: { width: 40 },
-  preview: { flexDirection: "row", alignItems: "center", gap: 14, padding: space.lg },
-  previewIcon: {
-    width: 52,
-    height: 52,
-    borderRadius: radius.md,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  previewText: { flex: 1, gap: 2 },
-  previewName: { fontSize: 17, fontWeight: "800" },
-  examLine: { fontWeight: "400" },
-  group: { gap: space.sm },
-  row: { flexDirection: "row", gap: space.sm },
-  iconScroll: { maxHeight: 220 },
-  pickRow: {
+  content: { flexGrow: 1, paddingTop: 60, paddingHorizontal: space.xl, paddingBottom: space.lg, gap: 18 },
+  footer: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: 26 },
+  preview: {
     flexDirection: "row",
     alignItems: "center",
-    gap: space.md,
+    gap: 14,
+    padding: space.lg,
+    borderRadius: 22,
     borderWidth: 1,
-    padding: space.md,
-    borderRadius: radius.md,
+    overflow: "hidden",
   },
-  pickIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
-  iconGrid: { paddingBottom: space.xs },
-  iconGridInner: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
-  iconBtn: { width: 52, height: 52, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
-  swatches: { flexDirection: "row", gap: 10 },
-  swatch: { width: 52, height: 52, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
+  previewIcon: { width: 52, height: 52, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  previewName: { fontFamily: fonts.display.semibold, fontSize: 17, lineHeight: 22 },
+  group: { gap: space.sm },
+  icons: { flexDirection: "row", gap: space.sm },
+  iconOption: {
+    flex: 1,
+    minHeight: 52,
+    borderRadius: 18,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  info: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingVertical: 13,
+    paddingHorizontal: 15,
+    borderRadius: 22,
+    borderWidth: 1,
+  },
 });

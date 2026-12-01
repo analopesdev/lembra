@@ -16,6 +16,8 @@ export { Tag } from "./Tag";
 export { Toggle } from "./Toggle";
 export { Confetti, Pop, Reveal, Stagger, useReduceMotion } from "./motion";
 export { LembraIcon } from "./LembraIcon";
+export { LEMBRA_ICONS } from "./lembraIcons";
+export { IconButton, ScreenHeader, StatTile } from "./Proto";
 export type { LembraIconName } from "./lembraIcons";
 export { Memo, type MemoMood } from "./Memo";
 export { Num, Text, type Variant } from "./Text";

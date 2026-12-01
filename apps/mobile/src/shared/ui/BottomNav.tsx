@@ -78,7 +78,9 @@ function AddButton({ label, onPress }: { label: string; onPress: () => void }) {
           end={{ x: 0, y: 1 }}
           style={[StyleSheet.absoluteFill, styles.addFill]}
         />
-        <Icon icon={Plus} size={24} color="onButton" />
+        <View>
+          <Icon icon={Plus} size={26} color="onButton" strokeWidth={2.6} />
+        </View>
       </Pressable>
     </Animated.View>
   );
@@ -133,7 +135,7 @@ export function BottomNav({ items, active, onSelect, onAdd, addLabel }: Props) {
 
 const styles = StyleSheet.create({
   addFill: { borderRadius: 20 },
-  glass: { borderTopLeftRadius: 24, borderTopRightRadius: 24 },
+  glass: {},
   bar: {
     position: "absolute",
     left: 0,
@@ -141,8 +143,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     height: 84,
     borderTopWidth: 1,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
     flexDirection: "row",
     alignItems: "flex-start",
     justifyContent: "space-around",

@@ -18,6 +18,7 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "success" | "spark
 
 type Props = {
   label: string;
+  subtitle?: string;
   onPress?: () => void;
   variant?: Variant;
   disabled?: boolean;
@@ -32,6 +33,7 @@ const PING_SIZE = 26;
 
 export function Button({
   label,
+  subtitle,
   onPress,
   variant = "primary",
   disabled,
@@ -130,9 +132,20 @@ export function Button({
         ) : null}
         <View style={styles.row}>
           {loading ? <ActivityIndicator color={t[tone]} /> : leading}
-          <Text tone={tone} style={styles.label}>
-            {label}
-          </Text>
+          {subtitle === undefined ? (
+            <Text tone={tone} style={styles.label}>
+              {label}
+            </Text>
+          ) : (
+            <View style={styles.twoLines}>
+              <Text tone={tone} numberOfLines={1} style={styles.label}>
+                {label}
+              </Text>
+              <Text variant="legenda" tone={tone} style={styles.subtitle}>
+                {subtitle}
+              </Text>
+            </View>
+          )}
           {trailing}
         </View>
       </Pressable>
@@ -141,6 +154,8 @@ export function Button({
 }
 
 const styles = StyleSheet.create({
+  twoLines: { flex: 1 },
+  subtitle: { opacity: 0.85, fontWeight: "600", fontSize: 12.5 },
   base: {
     minHeight: 52,
     borderRadius: 16,
@@ -160,6 +175,12 @@ const styles = StyleSheet.create({
     borderRadius: PING_SIZE / 2,
     borderWidth: 2.5,
   },
-  row: { flexDirection: "row", alignItems: "center", gap: 10 },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    alignSelf: "stretch",
+    justifyContent: "center",
+  },
   label: { fontFamily: fonts.display.semibold, fontSize: 17, lineHeight: 22, letterSpacing: 0.2 },
 });
