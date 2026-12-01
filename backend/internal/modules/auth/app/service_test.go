@@ -14,7 +14,7 @@ import (
 
 type fake struct {
 	codes    map[string]domain.LoginCode
-	users    map[string]kernel.ID
+	users    map[string]domain.User
 	sessions map[kernel.ID]domain.Session
 	sent     []string
 	n        int
@@ -43,12 +43,20 @@ func (f *fake) MarkUsed(_ context.Context, e string, at time.Time) (bool, error)
 	f.codes[e] = c
 	return true, nil
 }
-func (f *fake) FindOrCreate(_ context.Context, e string, id kernel.ID, _ time.Time) (kernel.ID, error) {
-	if got, ok := f.users[e]; ok {
+func (f *fake) FindOrCreate(_ context.Context, u domain.User, _ time.Time) (domain.User, error) {
+	if got, ok := f.users[u.Email]; ok {
 		return got, nil
 	}
-	f.users[e] = id
-	return id, nil
+	f.users[u.Email] = u
+	return u, nil
+}
+func (f *fake) ByID(_ context.Context, id kernel.ID) (domain.User, error) {
+	for _, u := range f.users {
+		if u.ID == id {
+			return u, nil
+		}
+	}
+	return domain.User{}, kernel.ErrNotFound
 }
 func (f *fake) Create(_ context.Context, s domain.Session) error { f.sessions[s.ID] = s; return nil }
 func (f *fake) ByTokenHash(_ context.Context, h string) (domain.Session, error) {
@@ -94,7 +102,7 @@ func (f *fake) Issue(u, s kernel.ID, _ time.Time, _ time.Duration) (string, erro
 func (f *fake) NewID() kernel.ID { return uuid.New() }
 
 func setup() (*Service, *fake, *kernel.FakeClock) {
-	f := &fake{codes: map[string]domain.LoginCode{}, users: map[string]kernel.ID{}, sessions: map[kernel.ID]domain.Session{}}
+	f := &fake{codes: map[string]domain.LoginCode{}, users: map[string]domain.User{}, sessions: map[kernel.ID]domain.Session{}}
 	clock := kernel.NewFakeClock(time.Date(2026, 3, 10, 10, 0, 0, 0, time.UTC))
 	return New(Deps{IDs: f, Clock: clock, Codes: f, Users: f, Sessions: f, Mailer: f, Secrets: f, Tokens: f}), f, clock
 }
@@ -106,7 +114,7 @@ func login(t *testing.T, s *Service, f *fake) Tokens {
 	if err := s.RequestCode(ctx, "Ana@Email.com"); err != nil {
 		t.Fatal(err)
 	}
-	tokens, err := s.VerifyCode(ctx, "ana@email.com", f.sent[len(f.sent)-1], "celular")
+	tokens, err := s.VerifyCode(ctx, "ana@email.com", f.sent[len(f.sent)-1], "celular", "Ana")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -123,11 +131,11 @@ func wantUnauthorized(t *testing.T, err error) {
 func TestLoginCreatesUserOnceAndCodeIsSingleUse(t *testing.T) {
 	s, f, clock := setup()
 	first := login(t, s, f)
-	_, err := s.VerifyCode(ctx, "ana@email.com", f.sent[0], "outro")
+	_, err := s.VerifyCode(ctx, "ana@email.com", f.sent[0], "outro", "")
 	wantUnauthorized(t, err)
 	clock.Advance(domain.CodeResendWait)
 	second := login(t, s, f)
-	if first.UserID != second.UserID || len(f.users) != 1 {
+	if first.User.ID != second.User.ID || len(f.users) != 1 {
 		t.Fatal("o mesmo e-mail é o mesmo usuário")
 	}
 }
@@ -141,7 +149,7 @@ func TestResendWaitAndExpiry(t *testing.T) {
 		t.Fatalf("reenvio imediato: %v", err)
 	}
 	clock.Advance(domain.CodeTTL)
-	_, err := s.VerifyCode(ctx, "a@b.com", f.sent[0], "")
+	_, err := s.VerifyCode(ctx, "a@b.com", f.sent[0], "", "")
 	wantUnauthorized(t, err)
 }
 
@@ -151,10 +159,10 @@ func TestTooManyWrongTriesBurnTheCode(t *testing.T) {
 		t.Fatal(err)
 	}
 	for range domain.CodeMaxTries {
-		_, err := s.VerifyCode(ctx, "a@b.com", "999999", "")
+		_, err := s.VerifyCode(ctx, "a@b.com", "999999", "", "")
 		wantUnauthorized(t, err)
 	}
-	_, err := s.VerifyCode(ctx, "a@b.com", f.sent[0], "")
+	_, err := s.VerifyCode(ctx, "a@b.com", f.sent[0], "", "")
 	wantUnauthorized(t, err)
 }
 

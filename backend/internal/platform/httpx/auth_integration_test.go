@@ -84,4 +84,18 @@ func TestAuthFlowAgainstPostgres(t *testing.T) {
 	want("refresh reutilizado", status, http.StatusUnauthorized)
 	status, _ = post("/v1/auth/refresh", map[string]string{"refreshToken": second["refreshToken"]})
 	want("família revogada", status, http.StatusUnauthorized)
+
+	clock.Advance(time.Minute)
+	status, _ = post("/v1/auth/code", map[string]string{"email": email})
+	want("novo código", status, http.StatusAccepted)
+	raw, _ := json.Marshal(map[string]string{"email": email, "code": box.last, "name": "Ana"})
+	req := httptest.NewRequest(http.MethodPost, "/v1/auth/verify", bytes.NewReader(raw))
+	req.Header.Set("X-Lembra-Client", "web")
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	cookies := rec.Result().Cookies()
+	if rec.Code != http.StatusOK || len(cookies) != 1 || !cookies[0].HttpOnly || !cookies[0].Secure ||
+		strings.Contains(rec.Body.String(), "refreshToken") || !strings.Contains(rec.Body.String(), `"name":"Ana"`) {
+		t.Fatalf("web: %d %v %s", rec.Code, cookies, rec.Body.String())
+	}
 }

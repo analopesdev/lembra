@@ -57,6 +57,9 @@ type Props = {
     onImport: () => void;
   };
   onBack: () => void;
+  account: { email: string; name: string } | null;
+  onSignIn: () => void;
+  onSignOut: () => void;
 };
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
@@ -222,12 +225,24 @@ export function ProfileView(p: Props) {
         </Pressable>
         <View style={styles.flex}>
           <Text variant="titulo" style={styles.name}>
-            {tr("profile.guest")}
+            {p.account ? p.account.name || p.account.email : tr("profile.guest")}
           </Text>
           <Text variant="label" tone="textMuted">
-            {tr("profile.guestHint")}
+            {p.account ? p.account.email : tr("profile.guestHint")}
           </Text>
         </View>
+        {p.account ? null : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr("profile.signIn")}
+            onPress={p.onSignIn}
+            style={[styles.signIn, { backgroundColor: t.button }]}
+          >
+            <Text variant="label" tone="onButton" style={styles.signOutText}>
+              {tr("profile.signIn")}
+            </Text>
+          </Pressable>
+        )}
       </View>
 
       <View style={styles.stats}>
@@ -342,17 +357,19 @@ export function ProfileView(p: Props) {
         </Group>
       </Section>
 
-      <View
-        accessible
-        accessibilityLabel={`${tr("profile.signOut")}, ${tr("add.soon")}`}
-        accessibilityState={{ disabled: true }}
-        style={[styles.signOut, { borderColor: t.border, backgroundColor: t.surface }]}
-      >
-        <Icon icon={LogOut} size={18} />
-        <Text variant="corpo" style={styles.signOutText}>
-          {tr("profile.signOut")}
-        </Text>
-      </View>
+      {p.account ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr("profile.signOut")}
+          onPress={p.onSignOut}
+          style={[styles.signOut, styles.enabled, { borderColor: t.border, backgroundColor: t.surface }]}
+        >
+          <Icon icon={LogOut} size={18} />
+          <Text variant="corpo" style={styles.signOutText}>
+            {tr("profile.signOut")}
+          </Text>
+        </Pressable>
+      ) : null}
       <View
         accessible
         accessibilityLabel={`${tr("profile.deleteAccount")}, ${tr("add.soon")}`}
@@ -555,6 +572,8 @@ const styles = StyleSheet.create({
     gap: 8,
     opacity: 0.6,
   },
+  enabled: { opacity: 1 },
+  signIn: { borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14 },
   signOutText: { fontSize: 15, fontWeight: "700" },
   delete: { padding: 12, alignItems: "center", opacity: 0.6 },
   deleteText: { fontSize: 15, fontWeight: "700" },

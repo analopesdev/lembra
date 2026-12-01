@@ -19,16 +19,21 @@ func NewHandler(logger *slog.Logger, clock kernel.Clock, ids kernel.IDGenerator,
 	mux := http.NewServeMux()
 	apigen.HandlerFromMux(Server{Media: media, Auth: o.auth, LocalDev: env == "local"}, mux)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { WriteError(w, r, kernel.ErrNotFound) })
-	return Chain(mux, RequestID(ids, logger), Recover, AccessLog(clock), LocalUser(env, localUserID), Bearer(o.verifier, clock), AuthRateLimit(clock))
+	return Chain(mux, CORS(o.origins), RequestID(ids, logger), Recover, AccessLog(clock), LocalUser(env, localUserID), Bearer(o.verifier, clock), AuthRateLimit(clock))
 }
 
 type handlerOptions struct {
 	auth     *authapp.Service
 	verifier TokenVerifier
+	origins  []string
 }
 
 type Option func(*handlerOptions)
 
 func WithAuth(service *authapp.Service, verifier TokenVerifier) Option {
 	return func(o *handlerOptions) { o.auth, o.verifier = service, verifier }
+}
+
+func WithOrigins(origins []string) Option {
+	return func(o *handlerOptions) { o.origins = origins }
 }

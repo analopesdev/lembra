@@ -84,3 +84,12 @@ func TestSessionRefresh(t *testing.T) {
 		}
 	}
 }
+
+func TestCleanName(t *testing.T) {
+	if got := CleanName("  Ana   Lopes \n"); got != "Ana Lopes" {
+		t.Errorf("espaços: %q", got)
+	}
+	if got := []rune(CleanName(strings.Repeat("é", 80))); len(got) != MaxNameRunes {
+		t.Errorf("limite: %d", len(got))
+	}
+}

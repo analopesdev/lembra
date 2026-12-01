@@ -1,7 +1,9 @@
 import Constants from "expo-constants";
 import { useCallback, useEffect, useState } from "react";
 
+import { session } from "@/data/auth";
 import { getContainer } from "@/data/container";
+import { useAccount } from "@/features/auth";
 import {
   defaultSettings,
   normalizeNewCards,
@@ -15,9 +17,10 @@ import { useTodayModel } from "@/features/today";
 import { ProfileView } from "./ProfileView";
 import { useBackupActions } from "./useBackupActions";
 
-type Props = { onBack: () => void };
+type Props = { onBack: () => void; onSignIn?: () => void };
 
-export function ProfileScreen({ onBack }: Props) {
+export function ProfileScreen({ onBack, onSignIn }: Props) {
+  const account = useAccount();
   const [settings, setSettings] = useState<Settings | null>(null);
   const today = useTodayModel();
   const memory = today.memoryRetained;
@@ -76,6 +79,9 @@ export function ProfileScreen({ onBack }: Props) {
       streakDays={today.streakDays}
       freezesLeft={today.freezesLeft}
       version={Constants.expoConfig?.version ?? "1.0.0"}
+      account={account}
+      onSignIn={() => onSignIn?.()}
+      onSignOut={() => void session.signOut()}
       onBack={onBack}
     />
   );

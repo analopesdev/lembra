@@ -416,6 +416,55 @@
     "feedbackSub": "Lemos todas e respondemos por e-mail",
     "reminderSub": "Todo dia às 19:30",
     "faceIdSub": "Pede seu rosto ao abrir o app. No Android, digital ou rosto.",
-    "export": "Exportar e backup"
+    "export": "Exportar e backup",
+    "signIn": "Entrar"
+  },
+  "auth": {
+    "email": "E-mail",
+    "name": "Como quer ser chamada?",
+    "or": "ou",
+    "accept": "Li e aceito os Termos de uso e a Política de privacidade.",
+    "device": "Meu aparelho",
+    "welcome": {
+      "title": "Estude menos. Lembre mais.",
+      "lead": "Revisões curtas, na hora certa, do seu próprio material.",
+      "email": "Continuar com e-mail",
+      "with": "Continuar com {{provider}}",
+      "later": "Agora não",
+      "terms": "Ao continuar, você aceita os Termos e a Privacidade."
+    },
+    "signin": {
+      "title": "Entrar",
+      "heading": "Qual é o seu e-mail?",
+      "lead": "Enviamos um código de 6 dígitos. Não precisa de senha.",
+      "submit": "Enviar código",
+      "switch": "Ainda não tem conta? Criar conta"
+    },
+    "signup": {
+      "title": "Criar conta",
+      "heading": "Vamos começar",
+      "lead": "Sem senha: você entra sempre com um código enviado ao seu e-mail.",
+      "submit": "Criar conta",
+      "switch": "Já tem conta? Entrar"
+    },
+    "code": {
+      "title": "Confirmar e-mail",
+      "heading": "Confira seu e-mail",
+      "lead": "Enviamos um código para {{email}}.",
+      "label": "Código de 6 dígitos",
+      "resendIn": "Reenviar código em {{time}}",
+      "resend": "Reenviar código",
+      "change": "Trocar e-mail",
+      "openMail": "Abrir app de e-mail",
+      "spam": "Não chegou? Veja a caixa de spam.",
+      "confirm": "Confirmar"
+    },
+    "errors": {
+      "invalid_email": "Digite um e-mail válido.",
+      "terms": "Aceite os termos para criar a conta.",
+      "wrong_code": "Código errado ou expirado.",
+      "too_soon": "Muitas tentativas. Aguarde um minuto.",
+      "unavailable": "Não foi possível falar com o servidor. Tente de novo."
+    }
   }
 }

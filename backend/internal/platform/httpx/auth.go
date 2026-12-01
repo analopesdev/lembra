@@ -12,6 +12,7 @@ import (
 
 	"github.com/analopesdev/lembra/backend/internal/kernel"
 	authapp "github.com/analopesdev/lembra/backend/internal/modules/auth/app"
+	"github.com/analopesdev/lembra/backend/internal/modules/auth/domain"
 	"github.com/analopesdev/lembra/backend/internal/platform/apigen"
 )
 
@@ -22,6 +23,8 @@ const (
 	authWindow     = time.Minute
 	authPathPrefix = "/v1/auth/"
 	bearerPrefix   = "Bearer "
+	clientHeader   = "X-Lembra-Client"
+	refreshCookie  = "lembra_refresh"
 )
 
 type TokenVerifier interface {
@@ -44,15 +47,50 @@ func (s Server) auth(w http.ResponseWriter, r *http.Request) (*authapp.Service, 
 	return s.Auth, true
 }
 
-func writeTokens(w http.ResponseWriter, t authapp.Tokens) {
-	w.Header().Set("Content-Type", "application/json")
-	w.Header().Set("Cache-Control", "no-store")
-	_ = json.NewEncoder(w).Encode(apigen.AuthTokens{
-		UserId:          openapi_types.UUID(t.UserID),
+func webClient(r *http.Request) bool { return r.Header.Get(clientHeader) == "web" }
+
+func (s Server) cookie(value string, maxAge int) *http.Cookie {
+	return &http.Cookie{
+		Name:     refreshCookie,
+		Value:    value,
+		Path:     "/v1/auth",
+		MaxAge:   maxAge,
+		HttpOnly: true,
+		Secure:   !s.LocalDev,
+		SameSite: http.SameSiteLaxMode,
+	}
+}
+
+func (s Server) writeTokens(w http.ResponseWriter, r *http.Request, t authapp.Tokens) {
+	body := apigen.AuthTokens{
+		UserId:          openapi_types.UUID(t.User.ID),
+		Email:           t.User.Email,
+		Name:            t.User.Name,
 		AccessToken:     t.AccessToken,
 		AccessExpiresAt: t.AccessExpiresAt,
-		RefreshToken:    t.RefreshToken,
-	})
+	}
+	if webClient(r) {
+		http.SetCookie(w, s.cookie(t.RefreshToken, int(domain.RefreshTTL.Seconds())))
+	} else {
+		body.RefreshToken = &t.RefreshToken
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	_ = json.NewEncoder(w).Encode(body)
+}
+
+func refreshToken(r *http.Request, body apigen.RefreshRequest) string {
+	if webClient(r) {
+		cookie, err := r.Cookie(refreshCookie)
+		if err != nil {
+			return ""
+		}
+		return cookie.Value
+	}
+	if body.RefreshToken == nil {
+		return ""
+	}
+	return *body.RefreshToken
 }
 
 func (s Server) RequestLoginCode(w http.ResponseWriter, r *http.Request) {
@@ -81,12 +119,16 @@ func (s Server) VerifyLoginCode(w http.ResponseWriter, r *http.Request) {
 			device = string(runes[:maxDevice])
 		}
 	}
-	tokens, err := service.VerifyCode(r.Context(), body.Email, body.Code, device)
+	name := ""
+	if body.Name != nil {
+		name = *body.Name
+	}
+	tokens, err := service.VerifyCode(r.Context(), body.Email, body.Code, device, name)
 	if err != nil {
 		WriteError(w, r, err)
 		return
 	}
-	writeTokens(w, tokens)
+	s.writeTokens(w, r, tokens)
 }
 
 func (s Server) RefreshSession(w http.ResponseWriter, r *http.Request) {
@@ -95,12 +137,12 @@ func (s Server) RefreshSession(w http.ResponseWriter, r *http.Request) {
 	if !ok || !decode(w, r, &body) {
 		return
 	}
-	tokens, err := service.Refresh(r.Context(), body.RefreshToken)
+	tokens, err := service.Refresh(r.Context(), refreshToken(r, body))
 	if err != nil {
 		WriteError(w, r, err)
 		return
 	}
-	writeTokens(w, tokens)
+	s.writeTokens(w, r, tokens)
 }
 
 func (s Server) SignOut(w http.ResponseWriter, r *http.Request) {
@@ -109,9 +151,12 @@ func (s Server) SignOut(w http.ResponseWriter, r *http.Request) {
 	if !ok || !decode(w, r, &body) {
 		return
 	}
-	if err := service.SignOut(r.Context(), body.RefreshToken); err != nil {
+	if err := service.SignOut(r.Context(), refreshToken(r, body)); err != nil {
 		WriteError(w, r, err)
 		return
+	}
+	if webClient(r) {
+		http.SetCookie(w, s.cookie("", -1))
 	}
 	w.WriteHeader(http.StatusNoContent)
 }

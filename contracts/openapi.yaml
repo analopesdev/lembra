@@ -175,20 +175,26 @@ components:
         device:
           type: string
           maxLength: 80
+        name:
+          type: string
+          maxLength: 60
     RefreshRequest:
       type: object
-      required: [refreshToken]
       properties:
         refreshToken:
           type: string
           maxLength: 200
     AuthTokens:
       type: object
-      required: [userId, accessToken, accessExpiresAt, refreshToken]
+      required: [userId, email, name, accessToken, accessExpiresAt]
       properties:
         userId:
           type: string
           format: uuid
+        email:
+          type: string
+        name:
+          type: string
         accessToken:
           type: string
         accessExpiresAt:

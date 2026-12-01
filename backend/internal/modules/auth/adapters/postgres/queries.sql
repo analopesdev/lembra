@@ -15,10 +15,15 @@ UPDATE login_codes SET tries = tries + 1 WHERE email = $1 RETURNING tries;
 UPDATE login_codes SET used_at = $2 WHERE email = $1 AND used_at IS NULL;
 
 -- name: UpsertUser :one
-INSERT INTO users (id, email, created_at, updated_at)
-VALUES ($1, $2, $3, $3)
-ON CONFLICT (email) WHERE deleted_at IS NULL DO UPDATE SET updated_at = excluded.updated_at
-RETURNING id;
+INSERT INTO users (id, email, created_at, updated_at, name)
+VALUES (sqlc.arg(id), sqlc.arg(email), sqlc.arg(at), sqlc.arg(at), sqlc.arg(name))
+ON CONFLICT (email) WHERE deleted_at IS NULL DO UPDATE
+SET updated_at = excluded.updated_at,
+    name = CASE WHEN users.name = '' THEN excluded.name ELSE users.name END
+RETURNING id, name;
+
+-- name: UserByID :one
+SELECT email, name FROM users WHERE id = $1 AND deleted_at IS NULL;
 
 -- name: CreateSession :exec
 INSERT INTO sessions (id, family_id, user_id, token_hash, device, created_at, expires_at)

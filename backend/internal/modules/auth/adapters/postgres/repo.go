@@ -59,8 +59,20 @@ func (r *Repo) MarkUsed(ctx context.Context, email string, at time.Time) (bool, 
 	return n == 1, err
 }
 
-func (r *Repo) FindOrCreate(ctx context.Context, email string, newID kernel.ID, at time.Time) (kernel.ID, error) {
-	return r.q.UpsertUser(ctx, db.UpsertUserParams{ID: newID, Email: email, CreatedAt: at})
+func (r *Repo) FindOrCreate(ctx context.Context, u domain.User, at time.Time) (domain.User, error) {
+	row, err := r.q.UpsertUser(ctx, db.UpsertUserParams{ID: u.ID, Email: u.Email, At: at, Name: u.Name})
+	if err != nil {
+		return domain.User{}, err
+	}
+	return domain.User{ID: row.ID, Email: u.Email, Name: row.Name}, nil
+}
+
+func (r *Repo) ByID(ctx context.Context, id kernel.ID) (domain.User, error) {
+	row, err := r.q.UserByID(ctx, id)
+	if err != nil {
+		return domain.User{}, notFound(err)
+	}
+	return domain.User{ID: id, Email: row.Email, Name: row.Name}, nil
 }
 
 func create(ctx context.Context, q *db.Queries, s domain.Session) error {

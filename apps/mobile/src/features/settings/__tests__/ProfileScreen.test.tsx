@@ -12,6 +12,10 @@ import { ProfileScreen } from "../ProfileScreen";
 import { useApplySettings } from "../useApplySettings";
 
 const mockState: { settings: InMemorySettingsRepository | null } = { settings: null };
+const mockAccount: { value: { userId: string; email: string; name: string } | null } = { value: null };
+const mockSignOut = jest.fn();
+jest.mock("@/features/auth", () => ({ useAccount: () => mockAccount.value }));
+jest.mock("@/data/auth", () => ({ session: { signOut: () => mockSignOut() } }));
 jest.mock("@/data/container", () => {
   const { InMemoryCardsRepository: Cards } = jest.requireActual("@/data/repositories/cards.memory");
   const { InMemoryCollectionsRepository: Collections } = jest.requireActual(
@@ -124,7 +128,6 @@ describe("ProfileScreen", () => {
     await screen.findByText("Estudo");
     for (const name of [
       "Sincronização",
-      "Sair",
       "Excluir conta",
       "Desbloquear com Face ID",
       "Lembrete diário",
@@ -159,5 +162,20 @@ describe("ProfileScreen", () => {
     expect(screen.getByRole("radio", { name: "Avatar 1" }).props.accessibilityState.selected).toBe(true);
     await act(async () => fireEvent.press(screen.getByRole("radio", { name: "Avatar 5" })));
     await waitFor(async () => expect((await repo.get())?.avatarSeed).toBe("lembra-5"));
+  });
+
+  it("visitante vê Entrar; com conta vê nome, e-mail e Sair", async () => {
+    await setup();
+    const onSignIn = jest.fn();
+    const view = await render(<ProfileScreen onBack={() => undefined} onSignIn={onSignIn} />);
+    await fireEvent.press(await screen.findByRole("button", { name: "Entrar" }));
+    expect(onSignIn).toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Sair" })).toBeNull();
+    mockAccount.value = { userId: "u1", email: "ana@email.com", name: "Ana" };
+    await view.rerender(<ProfileScreen onBack={() => undefined} onSignIn={onSignIn} />);
+    expect(screen.getByText("ana@email.com")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Sair" }));
+    expect(mockSignOut).toHaveBeenCalled();
+    mockAccount.value = null;
   });
 });

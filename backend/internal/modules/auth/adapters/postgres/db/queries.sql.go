@@ -164,21 +164,50 @@ func (q *Queries) SessionByTokenHash(ctx context.Context, tokenHash string) (Ses
 }
 
 const upsertUser = `-- name: UpsertUser :one
-INSERT INTO users (id, email, created_at, updated_at)
-VALUES ($1, $2, $3, $3)
-ON CONFLICT (email) WHERE deleted_at IS NULL DO UPDATE SET updated_at = excluded.updated_at
-RETURNING id
+INSERT INTO users (id, email, created_at, updated_at, name)
+VALUES ($1, $2, $3, $3, $4)
+ON CONFLICT (email) WHERE deleted_at IS NULL DO UPDATE
+SET updated_at = excluded.updated_at,
+    name = CASE WHEN users.name = '' THEN excluded.name ELSE users.name END
+RETURNING id, name
 `
 
 type UpsertUserParams struct {
-	ID        uuid.UUID
-	Email     string
-	CreatedAt time.Time
+	ID    uuid.UUID
+	Email string
+	At    time.Time
+	Name  string
 }
 
-func (q *Queries) UpsertUser(ctx context.Context, arg UpsertUserParams) (uuid.UUID, error) {
-	row := q.db.QueryRow(ctx, upsertUser, arg.ID, arg.Email, arg.CreatedAt)
-	var id uuid.UUID
-	err := row.Scan(&id)
-	return id, err
+type UpsertUserRow struct {
+	ID   uuid.UUID
+	Name string
+}
+
+func (q *Queries) UpsertUser(ctx context.Context, arg UpsertUserParams) (UpsertUserRow, error) {
+	row := q.db.QueryRow(ctx, upsertUser,
+		arg.ID,
+		arg.Email,
+		arg.At,
+		arg.Name,
+	)
+	var i UpsertUserRow
+	err := row.Scan(&i.ID, &i.Name)
+	return i, err
+}
+
+const userByID = `-- name: UserByID :one
+SELECT email, name FROM users WHERE id = $1 AND deleted_at IS NULL
+`
+
+type UserByIDRow struct {
+	Email string
+	Name  string
+}
+
+func (q *Queries) UserByID(ctx context.Context, id uuid.UUID) (UserByIDRow, error) {
+	row := q.db.QueryRow(ctx, userByID, id)
+	var i UserByIDRow
+	err := row.Scan(&i.Email, &i.Name)
+	return i, err
 }

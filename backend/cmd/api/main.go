@@ -53,7 +53,7 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	var options []httpx.Option
+	options := []httpx.Option{httpx.WithOrigins(cfg.WebOrigins)}
 	option, closeAuth, err := newAuth(ctx, cfg, logger, clock, ids)
 	if err != nil {
 		logger.Warn("login desativado", "motivo", err)
