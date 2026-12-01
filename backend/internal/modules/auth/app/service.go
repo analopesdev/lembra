@@ -20,7 +20,8 @@ type Codes interface {
 }
 
 type Users interface {
-	FindOrCreate(ctx context.Context, email string, newID kernel.ID, at time.Time) (kernel.ID, error)
+	FindOrCreate(ctx context.Context, user domain.User, at time.Time) (domain.User, error)
+	ByID(ctx context.Context, id kernel.ID) (domain.User, error)
 }
 
 type Sessions interface {
@@ -61,7 +62,7 @@ type Service struct{ d Deps }
 func New(d Deps) *Service { return &Service{d: d} }
 
 type Tokens struct {
-	UserID          kernel.ID
+	User            domain.User
 	AccessToken     string
 	AccessExpiresAt time.Time
 	RefreshToken    string
@@ -99,7 +100,7 @@ func (s *Service) RequestCode(ctx context.Context, rawEmail string) error {
 	return nil
 }
 
-func (s *Service) VerifyCode(ctx context.Context, rawEmail, code, device string) (Tokens, error) {
+func (s *Service) VerifyCode(ctx context.Context, rawEmail, code, device, name string) (Tokens, error) {
 	email, err := domain.ParseEmail(rawEmail)
 	if err != nil {
 		return Tokens{}, err
@@ -129,18 +130,18 @@ func (s *Service) VerifyCode(ctx context.Context, rawEmail, code, device string)
 	if !first {
 		return Tokens{}, kernel.ErrUnauthorized
 	}
-	userID, err := s.d.Users.FindOrCreate(ctx, email, s.d.IDs.NewID(), now)
+	user, err := s.d.Users.FindOrCreate(ctx, domain.User{ID: s.d.IDs.NewID(), Email: email, Name: domain.CleanName(name)}, now)
 	if err != nil {
 		return Tokens{}, fmt.Errorf("auth: usuário: %w", err)
 	}
-	session, refresh, err := s.newSession(userID, s.d.IDs.NewID(), device, now)
+	session, refresh, err := s.newSession(user.ID, s.d.IDs.NewID(), device, now)
 	if err != nil {
 		return Tokens{}, err
 	}
 	if err := s.d.Sessions.Create(ctx, session); err != nil {
 		return Tokens{}, fmt.Errorf("auth: criar sessão: %w", err)
 	}
-	return s.tokens(session, refresh, now)
+	return s.tokens(user, session, refresh, now)
 }
 
 func (s *Service) Refresh(ctx context.Context, refreshToken string) (Tokens, error) {
@@ -156,6 +157,13 @@ func (s *Service) Refresh(ctx context.Context, refreshToken string) (Tokens, err
 		return Tokens{}, s.revokeReused(ctx, current.FamilyID, now)
 	case domain.RefreshRotate:
 	}
+	user, err := s.d.Users.ByID(ctx, current.UserID)
+	if errors.Is(err, kernel.ErrNotFound) {
+		return Tokens{}, kernel.ErrUnauthorized
+	}
+	if err != nil {
+		return Tokens{}, fmt.Errorf("auth: usuário: %w", err)
+	}
 	next, refresh, err := s.newSession(current.UserID, current.FamilyID, current.Device, now)
 	if err != nil {
 		return Tokens{}, err
@@ -167,7 +175,7 @@ func (s *Service) Refresh(ctx context.Context, refreshToken string) (Tokens, err
 	if !rotated {
 		return Tokens{}, s.revokeReused(ctx, current.FamilyID, now)
 	}
-	return s.tokens(next, refresh, now)
+	return s.tokens(user, next, refresh, now)
 }
 
 func (s *Service) SignOut(ctx context.Context, refreshToken string) error {
@@ -218,13 +226,13 @@ func (s *Service) newSession(userID, familyID kernel.ID, device string, now time
 	}, refresh, nil
 }
 
-func (s *Service) tokens(session domain.Session, refresh string, now time.Time) (Tokens, error) {
+func (s *Service) tokens(user domain.User, session domain.Session, refresh string, now time.Time) (Tokens, error) {
 	access, err := s.d.Tokens.Issue(session.UserID, session.ID, now, domain.AccessTTL)
 	if err != nil {
 		return Tokens{}, fmt.Errorf("auth: assinar token: %w", err)
 	}
 	return Tokens{
-		UserID:          session.UserID,
+		User:            user,
 		AccessToken:     access,
 		AccessExpiresAt: now.Add(domain.AccessTTL),
 		RefreshToken:    refresh,

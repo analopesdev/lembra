@@ -22,6 +22,7 @@ type Config struct {
 	S3PathStyle bool
 	LocalUserID string
 	AuthSecret  string
+	WebOrigins  []string
 }
 
 // Load lê as variáveis LEMBRA_* usando lookup (os.LookupEnv em produção).
@@ -54,6 +55,9 @@ func Load(lookup func(string) (string, bool)) (Config, error) {
 	cfg.S3PathStyle = s3("LEMBRA_S3_PATH_STYLE", "true") != "false"
 	cfg.LocalUserID = s3("LEMBRA_LOCAL_USER_ID", "01900000-0000-7000-8000-000000000001")
 	cfg.AuthSecret = s3("LEMBRA_AUTH_SECRET", "local-development-only-secret-00000000")
+	if origins := s3("LEMBRA_WEB_ORIGINS", "http://localhost:8081,http://127.0.0.1:8081"); origins != "" {
+		cfg.WebOrigins = strings.Split(origins, ",")
+	}
 	switch strings.ToLower(get("LEMBRA_LOG_LEVEL", "info")) {
 	case "debug":
 		cfg.LogLevel = slog.LevelDebug

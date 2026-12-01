@@ -61,7 +61,9 @@ func (e HealthStatus) Valid() bool {
 type AuthTokens struct {
 	AccessExpiresAt time.Time          `json:"accessExpiresAt"`
 	AccessToken     string             `json:"accessToken"`
-	RefreshToken    string             `json:"refreshToken"`
+	Email           string             `json:"email"`
+	Name            string             `json:"name"`
+	RefreshToken    *string            `json:"refreshToken,omitempty"`
 	UserId          openapi_types.UUID `json:"userId"`
 }
 
@@ -117,7 +119,7 @@ type Problem struct {
 
 // RefreshRequest defines model for RefreshRequest.
 type RefreshRequest struct {
-	RefreshToken string `json:"refreshToken"`
+	RefreshToken *string `json:"refreshToken,omitempty"`
 }
 
 // VerifyCodeRequest defines model for VerifyCodeRequest.
@@ -125,6 +127,7 @@ type VerifyCodeRequest struct {
 	Code   string  `json:"code"`
 	Device *string `json:"device,omitempty"`
 	Email  string  `json:"email"`
+	Name   *string `json:"name,omitempty"`
 }
 
 // RequestLoginCodeJSONRequestBody defines body for RequestLoginCode for application/json ContentType.
@@ -422,24 +425,25 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
+	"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",
+	"lM9v5n8HAAD//w==",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

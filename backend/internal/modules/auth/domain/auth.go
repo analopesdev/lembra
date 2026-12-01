@@ -75,3 +75,19 @@ func (s Session) Refresh(now time.Time) RefreshDecision {
 		return RefreshRotate
 	}
 }
+
+const MaxNameRunes = 60
+
+type User struct {
+	ID    kernel.ID
+	Email string
+	Name  string
+}
+
+func CleanName(raw string) string {
+	name := strings.Join(strings.Fields(strings.ToValidUTF8(raw, "")), " ")
+	if runes := []rune(name); len(runes) > MaxNameRunes {
+		return string(runes[:MaxNameRunes])
+	}
+	return name
+}
