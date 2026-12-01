@@ -1,9 +1,9 @@
-import { ArrowRight, Flame } from "lucide-react-native";
+import { ArrowRight } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { CollectionGlyph, toneColors } from "@/features/collections";
-import { Avatar, Button, Card, Icon, Memo, Num, Ring, Stagger, Text } from "@/shared/ui";
+import { Avatar, Button, Card, Icon, LembraIcon, Memo, Num, Ring, Stagger, Text } from "@/shared/ui";
 import { fonts, space } from "@/shared/ui/theme";
 import { useTheme } from "@/shared/ui/useTheme";
 
@@ -85,7 +85,7 @@ export function TodayView({
               accessibilityLabel={tr("today.streakDays", { count: model.streakDays })}
               style={[styles.flame, { backgroundColor: t.spark, boxShadow: t.sparkShadow }]}
             >
-              <Icon icon={Flame} size={16} color="onHero" />
+              <LembraIcon name="flame" size={16} color="onHero" />
               <Num size={14} tone="onHero">
                 {model.streakDays}
               </Num>

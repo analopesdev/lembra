@@ -1,4 +1,3 @@
-import { Folder, House, User } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -26,9 +25,9 @@ export function AppTabBar({ activeRoute, onNavigate, onChoose }: Props) {
   const { t } = useTranslation();
   const [adding, setAdding] = useState(false);
   const items: NavItem[] = [
-    { key: "hoje", label: t("tabs.today"), icon: House },
-    { key: "colecoes", label: t("tabs.collections"), icon: Folder },
-    { key: "perfil", label: t("tabs.profile"), icon: User },
+    { key: "hoje", label: t("tabs.today"), icon: "home" },
+    { key: "colecoes", label: t("tabs.collections"), icon: "folder" },
+    { key: "perfil", label: t("tabs.profile"), icon: "user" },
   ];
   return (
     <>

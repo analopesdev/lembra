@@ -1,4 +1,3 @@
-import type { LucideIcon } from "lucide-react-native";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { Plus } from "lucide-react-native";
@@ -8,13 +7,15 @@ import { Animated, Pressable, StyleSheet, View } from "react-native";
 import { useGlassNav } from "@/shared/lib/glassNav";
 
 import { Icon } from "./Icon";
+import { LembraIcon } from "./LembraIcon";
+import type { LembraIconName } from "./lembraIcons";
 import { Text } from "./Text";
 import { useTheme, useThemeName } from "./useTheme";
 
 export interface NavItem {
   key: string;
   label: string;
-  icon: LucideIcon;
+  icon: LembraIconName;
 }
 
 type Props = {
@@ -100,7 +101,7 @@ export function BottomNav({ items, active, onSelect, onAdd, addLabel }: Props) {
         style={styles.tab}
       >
         <TabIcon on={on}>
-          <Icon icon={item.icon} size={24} color={on ? "link" : "textMuted"} />
+          <LembraIcon name={item.icon} size={24} color={on ? "link" : "textMuted"} />
         </TabIcon>
         <Text variant="legenda" tone={on ? "link" : "textMuted"} style={styles.tabLabel}>
           {item.label}
