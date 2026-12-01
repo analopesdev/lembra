@@ -134,17 +134,20 @@ export interface components {
             email: string;
             code: string;
             device?: string;
+            name?: string;
         };
         RefreshRequest: {
-            refreshToken: string;
+            refreshToken?: string;
         };
         AuthTokens: {
             /** Format: uuid */
             userId: string;
+            email: string;
+            name: string;
             accessToken: string;
             /** Format: date-time */
             accessExpiresAt: string;
-            refreshToken: string;
+            refreshToken?: string;
         };
         Health: {
             /** @enum {string} */

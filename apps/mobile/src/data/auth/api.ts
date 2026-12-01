@@ -1,3 +1,5 @@
+import type { components } from "../api/schema.gen";
+
 export type AuthError = "invalid_email" | "wrong_code" | "too_soon" | "unavailable";
 
 export class AuthFailure extends Error {
@@ -52,12 +54,7 @@ export function createAuthApi(baseUrl: () => string, web: boolean, fetcher: Fetc
         401: "wrong_code",
         429: "too_soon",
       });
-      const out = (await response.json()) as {
-        userId: string;
-        email: string;
-        name: string;
-        refreshToken?: string;
-      };
+      const out = (await response.json()) as components["schemas"]["AuthTokens"];
       return { userId: out.userId, email: out.email, name: out.name, refreshToken: out.refreshToken ?? null };
     },
     async signOut(refreshToken) {
