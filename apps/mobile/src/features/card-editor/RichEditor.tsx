@@ -1,5 +1,6 @@
 import {
   CoreBridge,
+  PlaceholderBridge,
   RichText,
   TenTapStartKit,
   useBridgeState,
@@ -7,9 +8,11 @@ import {
   useEditorContent,
 } from "@10play/tentap-editor";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import {
+  appendText,
   fromEditorJson,
   fromPlainText,
   serializeContent,
@@ -35,6 +38,8 @@ function RichEditorInner({
   onAudio,
 }: RichEditorProps) {
   const t = useTheme();
+  const { t: tr } = useTranslation();
+  const placeholder = tr("card.editorPlaceholder");
   const [focused, setFocused] = useState(false);
   const onChangeRef = useRef(onChange);
   const lastSent = useRef("");
@@ -47,8 +52,13 @@ function RichEditorInner({
     [initialDoc, initialText],
   );
   const extensions = useMemo(
-    () => [...TenTapStartKit, CoreBridge.configureCSS(css)] as unknown as typeof TenTapStartKit,
-    [css],
+    () =>
+      [
+        ...TenTapStartKit,
+        PlaceholderBridge.configureExtension({ placeholder }),
+        CoreBridge.configureCSS(css),
+      ] as unknown as typeof TenTapStartKit,
+    [css, placeholder],
   );
   const theme = useMemo(() => ({ webview: { backgroundColor: t.surface } }), [t.surface]);
   const editor = useEditorBridge({
@@ -85,6 +95,13 @@ function RichEditorInner({
         onBold={() => editor.toggleBold()}
         onItalic={() => editor.toggleItalic()}
         onList={() => editor.toggleBulletList()}
+        onMath={() =>
+          void editor
+            .getJSON()
+            .then((json) =>
+              editor.setContent(appendText(json, "$x^2$") as Parameters<typeof editor.setContent>[0]),
+            )
+        }
         onImage={onImage}
         onAudio={onAudio}
       />

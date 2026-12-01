@@ -113,7 +113,7 @@ describe("NewCardScreen", () => {
       "  Qual o flexor do cotovelo? ",
     );
     await fireEvent.changeText(screen.getByLabelText("Verso (resposta)"), "Braquial");
-    await press("Salvar");
+    await press("Salvar card");
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     const saved = await cards.get("card-0");
     expect(saved).toMatchObject({
@@ -134,7 +134,7 @@ describe("NewCardScreen", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Coleção: Anatomia I" }));
     await fireEvent.press(await screen.findByRole("radio", { name: "Fisiologia" }));
     await fireEvent.press(screen.getByRole("radio", { name: "Alta" }));
-    await press("Salvar");
+    await press("Salvar card");
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     expect(await cards.get("card-0")).toMatchObject({ collectionId: makeCollection(2).id, importance: 3 });
   });
@@ -143,7 +143,7 @@ describe("NewCardScreen", () => {
     const { cards, onDone } = await setup();
     await render(<NewCardScreen onDone={onDone} onClose={() => undefined} />);
     await screen.findByRole("button", { name: "Coleção: Anatomia I" });
-    await press("Salvar");
+    await press("Salvar card");
     expect(await screen.findByText("Escreva a pergunta.")).toBeTruthy();
     expect(screen.getByText("Escreva a resposta.")).toBeTruthy();
     expect(onDone).not.toHaveBeenCalled();
@@ -155,13 +155,13 @@ describe("NewCardScreen", () => {
     await render(<NewCardScreen onDone={onDone} onClose={() => undefined} />);
     await fireEvent.changeText(await screen.findByLabelText("Frente (pergunta)"), "P1");
     await fireEvent.changeText(screen.getByLabelText("Verso (resposta)"), "R1");
-    await press("Salvar e criar outro");
+    await press("Criar outro");
     expect(await screen.findByText("Card salvo")).toBeTruthy();
     expect(screen.getByLabelText("Frente (pergunta)").props.value).toBe("");
     expect(onDone).not.toHaveBeenCalled();
     await fireEvent.changeText(screen.getByLabelText("Frente (pergunta)"), "P2");
     await fireEvent.changeText(screen.getByLabelText("Verso (resposta)"), "R2");
-    await press("Salvar e criar outro");
+    await press("Criar outro");
     await waitFor(async () => expect(await cards.pendingOutbox()).toHaveLength(2));
     const [first, second] = await Promise.all(
       (await cards.pendingOutbox()).map((e) => cards.get(e.entityId)),
@@ -176,7 +176,7 @@ describe("NewCardScreen", () => {
     expect(await screen.findByText("Crie uma coleção antes de adicionar cards.")).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText("Frente (pergunta)"), "P");
     await fireEvent.changeText(screen.getByLabelText("Verso (resposta)"), "R");
-    await press("Salvar");
+    await press("Salvar card");
     expect(await screen.findByText("Escolha uma coleção.")).toBeTruthy();
     expect(await cards.pendingOutbox()).toHaveLength(0);
   });
@@ -195,7 +195,7 @@ describe("NewCardScreen", () => {
     await render(<NewCardScreen onDone={onDone} onClose={() => undefined} />);
     await fireEvent.changeText(await screen.findByLabelText("Frente (pergunta)"), "**Flexor");
     await fireEvent.changeText(screen.getByLabelText("Verso (resposta)"), "Braquial");
-    await press("Salvar");
+    await press("Salvar card");
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     const saved = await cards.get("card-0");
     expect(saved).toMatchObject({ front: "Flexor", back: "Braquial", backDoc: null });
@@ -208,7 +208,7 @@ describe("NewCardScreen", () => {
     await fireEvent.press(await screen.findByRole("radio", { name: "Digitar" }));
     await fireEvent.changeText(screen.getByLabelText("Frente (pergunta)"), "P");
     await fireEvent.changeText(screen.getByLabelText("Verso (resposta)"), "R");
-    await press("Salvar");
+    await press("Salvar card");
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     expect(await cards.get("card-0")).toMatchObject({ kind: "type", direction: "forward", pairId: null });
   });
@@ -219,7 +219,7 @@ describe("NewCardScreen", () => {
     await fireEvent.press(await screen.findByRole("radio", { name: "Invertido" }));
     await fireEvent.changeText(screen.getByLabelText("Frente (pergunta)"), "Braquial");
     await fireEvent.changeText(screen.getByLabelText("Verso (resposta)"), "Principal flexor");
-    await press("Salvar");
+    await press("Salvar card");
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     const main = await cards.get("card-0");
     const companion = await cards.getByPair("card-0");
@@ -240,13 +240,13 @@ describe("NewCardScreen", () => {
     await fireEvent.press(await screen.findByRole("radio", { name: "Lacuna" }));
     expect(screen.queryByLabelText("Verso (resposta)")).toBeNull();
     await fireEvent.changeText(screen.getByLabelText("Frase com lacunas"), "sem marca");
-    await press("Salvar");
+    await press("Salvar card");
     expect(await screen.findByText("Marque pelo menos uma lacuna entre chaves duplas.")).toBeTruthy();
     await fireEvent.changeText(
       screen.getByLabelText("Frase com lacunas"),
       "O nervo {{musculocutâneo}} inerva o bíceps.",
     );
-    await press("Salvar");
+    await press("Salvar card");
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     expect(await cards.get("card-0")).toMatchObject({
       kind: "cloze",
@@ -281,10 +281,10 @@ describe("NewCardScreen: edição", () => {
       expect(screen.getByLabelText("Frente (pergunta)").props.value).toBe("Pergunta original"),
     );
     expect(screen.getByRole("radio", { name: "Baixa" }).props.accessibilityState.selected).toBe(true);
-    expect(screen.queryByRole("button", { name: "Salvar e criar outro" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Criar outro" })).toBeNull();
     await fireEvent.changeText(screen.getByLabelText("Frente (pergunta)"), "Pergunta nova");
     await fireEvent.press(screen.getByRole("radio", { name: "Alta" }));
-    await press("Salvar");
+    await press("Salvar card");
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     const saved = await cards.get("card-edit");
     expect(saved).toMatchObject({
@@ -345,7 +345,7 @@ describe("NewCardScreen: card invertido na edição", () => {
     await render(<NewCardScreen cardId="comp" onDone={onDone} onClose={() => undefined} />);
     await waitFor(() => expect(screen.getByLabelText("Frente (pergunta)").props.value).toBe("Braquial"));
     await fireEvent.changeText(screen.getByLabelText("Frente (pergunta)"), "Bíceps braquial");
-    await press("Salvar");
+    await press("Salvar card");
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     expect((await cards.get("main"))?.front).toBe("Bíceps braquial");
     expect(await cards.get("comp")).toMatchObject({ back: "Bíceps braquial", front: "Flexor" });
@@ -368,7 +368,7 @@ describe("NewCardScreen: card invertido na edição", () => {
     const { cards, onDone } = await prepareReversed();
     await render(<NewCardScreen cardId="main" onDone={onDone} onClose={() => undefined} />);
     await fireEvent.press(await screen.findByRole("radio", { name: "Básico" }));
-    await press("Salvar");
+    await press("Salvar card");
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     expect(await cards.get("comp")).toBeNull();
     expect((await cards.get("main"))?.kind).toBe("basic");

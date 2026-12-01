@@ -31,6 +31,7 @@
     "i18next": "^27.2.3",
     "lamejs": "^1.2.1",
     "lucide-react-native": "^1.77.0",
+    "mathjax-full": "^3.2.2",
     "openapi-fetch": "^0.17.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
