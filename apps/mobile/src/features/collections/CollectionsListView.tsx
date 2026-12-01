@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import type { CollectionCard } from "@/features/today";
 import Svg, { Circle } from "react-native-svg";
 
-import { Button, Icon, Num, Text } from "@/shared/ui";
+import { Button, Icon, Num, Text, Stagger } from "@/shared/ui";
 import { space } from "@/shared/ui/theme";
 import { useTheme } from "@/shared/ui/useTheme";
 
@@ -72,77 +72,79 @@ export function CollectionsListView({ collections, onOpen, onCreate }: Props) {
   const totalCards = collections.reduce((n, c) => n + c.cardCount, 0);
   return (
     <ScrollView style={{ backgroundColor: t.background }} contentContainerStyle={styles.content}>
-      <View style={styles.header}>
-        <Text variant="titulo" accessibilityRole="header" style={styles.flex}>
-          {tr("collection.listTitle")}
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={tr("collection.newTitle")}
-          onPress={onCreate}
-          style={[styles.add, { backgroundColor: t.button }]}
-        >
-          <Icon icon={Plus} size={22} color="onButton" />
-        </Pressable>
-      </View>
-
-      {collections.length === 0 ? (
-        <View style={styles.empty}>
-          <Text variant="subtitulo">{tr("collection.empty")}</Text>
-          <Text variant="corpo" tone="textMuted" style={styles.center}>
-            {tr("collection.emptyText")}
+      <Stagger>
+        <View style={styles.header}>
+          <Text variant="titulo" accessibilityRole="header" style={styles.flex}>
+            {tr("collection.listTitle")}
           </Text>
-          <Button label={tr("collection.newTitle")} onPress={onCreate} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr("collection.newTitle")}
+            onPress={onCreate}
+            style={[styles.add, { backgroundColor: t.button }]}
+          >
+            <Icon icon={Plus} size={22} color="onButton" />
+          </Pressable>
         </View>
-      ) : (
-        <>
-          <View style={styles.stats}>
-            <Stat value={collections.length} label={tr("collection.statCollections")} />
-            <Stat value={totalDue} label={tr("collection.statDue")} />
-            <Stat value={totalCards} label={tr("collection.statCards")} />
+
+        {collections.length === 0 ? (
+          <View style={styles.empty}>
+            <Text variant="subtitulo">{tr("collection.empty")}</Text>
+            <Text variant="corpo" tone="textMuted" style={styles.center}>
+              {tr("collection.emptyText")}
+            </Text>
+            <Button label={tr("collection.newTitle")} onPress={onCreate} />
           </View>
-          {collections.map((c) => {
-            const tone = toneColors(c.tone, t);
-            const pct = Math.round(Math.min(1, Math.max(0, c.progress)) * 100);
-            return (
-              <Pressable
-                key={c.id}
-                accessibilityRole="button"
-                accessibilityLabel={`${c.name}, ${tr("collection.detail.cardsDue", { count: c.dueToday })}`}
-                onPress={() => onOpen(c.id)}
-                style={[styles.row, { backgroundColor: t.surface, borderColor: t.border }]}
-              >
-                <View style={[styles.rowIcon, { backgroundColor: tone.bg }]}>
-                  <CollectionGlyph name={c.icon} size={22} color={tone.fg} />
-                </View>
-                <View style={styles.rowText}>
-                  <Text variant="subtitulo" style={styles.name}>
-                    {c.name}
-                  </Text>
-                  <Text variant="label" tone="textMuted">
-                    {tr("collection.detail.cardsDue", { count: c.dueToday })}
-                    {" · "}
-                    {tr("collection.cardsCount", { count: c.cardCount })}
-                  </Text>
-                  {c.examDaysLeft !== null && c.examDaysLeft >= 0 ? (
-                    <View style={[styles.exam, { backgroundColor: t.tint }]}>
-                      <Icon icon={Calendar} size={12} color="onTint" />
-                      <Text variant="legenda" tone="onTint" style={styles.examText}>
-                        {c.examDaysLeft === 0
-                          ? tr("collection.examToday")
-                          : tr("collection.examIn", { count: c.examDaysLeft })}
-                      </Text>
-                    </View>
-                  ) : null}
-                </View>
-                <MiniRing value={c.progress} label={tr("collection.retainedLabel", { name: c.name, pct })}>
-                  <Num size={13}>{pct}</Num>
-                </MiniRing>
-              </Pressable>
-            );
-          })}
-        </>
-      )}
+        ) : (
+          <>
+            <View style={styles.stats}>
+              <Stat value={collections.length} label={tr("collection.statCollections")} />
+              <Stat value={totalDue} label={tr("collection.statDue")} />
+              <Stat value={totalCards} label={tr("collection.statCards")} />
+            </View>
+            {collections.map((c) => {
+              const tone = toneColors(c.tone, t);
+              const pct = Math.round(Math.min(1, Math.max(0, c.progress)) * 100);
+              return (
+                <Pressable
+                  key={c.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${c.name}, ${tr("collection.detail.cardsDue", { count: c.dueToday })}`}
+                  onPress={() => onOpen(c.id)}
+                  style={[styles.row, { backgroundColor: t.surface, borderColor: t.border }]}
+                >
+                  <View style={[styles.rowIcon, { backgroundColor: tone.bg }]}>
+                    <CollectionGlyph name={c.icon} size={22} color={tone.fg} />
+                  </View>
+                  <View style={styles.rowText}>
+                    <Text variant="subtitulo" style={styles.name}>
+                      {c.name}
+                    </Text>
+                    <Text variant="label" tone="textMuted">
+                      {tr("collection.detail.cardsDue", { count: c.dueToday })}
+                      {" · "}
+                      {tr("collection.cardsCount", { count: c.cardCount })}
+                    </Text>
+                    {c.examDaysLeft !== null && c.examDaysLeft >= 0 ? (
+                      <View style={[styles.exam, { backgroundColor: t.tint }]}>
+                        <Icon icon={Calendar} size={12} color="onTint" />
+                        <Text variant="legenda" tone="onTint" style={styles.examText}>
+                          {c.examDaysLeft === 0
+                            ? tr("collection.examToday")
+                            : tr("collection.examIn", { count: c.examDaysLeft })}
+                        </Text>
+                      </View>
+                    ) : null}
+                  </View>
+                  <MiniRing value={c.progress} label={tr("collection.retainedLabel", { name: c.name, pct })}>
+                    <Num size={13}>{pct}</Num>
+                  </MiniRing>
+                </Pressable>
+              );
+            })}
+          </>
+        )}
+      </Stagger>
     </ScrollView>
   );
 }

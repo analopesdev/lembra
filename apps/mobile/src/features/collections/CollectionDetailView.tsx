@@ -2,7 +2,7 @@ import { Check, ChevronLeft, ChevronRight, Crosshair, Pencil, Play, Plus, Target
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
-import { Button, Icon, Num, Tag, Text } from "@/shared/ui";
+import { Button, Icon, Num, Tag, Text, Stagger } from "@/shared/ui";
 import { space } from "@/shared/ui/theme";
 import { useTheme } from "@/shared/ui/useTheme";
 
@@ -60,137 +60,141 @@ export function CollectionDetailView(p: Props) {
   };
   return (
     <ScrollView style={{ backgroundColor: t.background }} contentContainerStyle={styles.content}>
-      <View style={styles.header}>
+      <Stagger>
+        <View style={styles.header}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr("collection.back")}
+            onPress={p.onBack}
+            style={[styles.iconBtn, { borderColor: t.border, backgroundColor: t.surface }]}
+          >
+            <Icon icon={ChevronLeft} size={20} strokeWidth={2.2} />
+          </Pressable>
+          <Text variant="titulo" accessibilityRole="header" numberOfLines={1} style={styles.title}>
+            {p.name}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr("common.edit")}
+            onPress={p.onEdit}
+            style={styles.edit}
+          >
+            <Text variant="subtitulo" tone="link" style={styles.editText}>
+              {tr("common.edit")}
+            </Text>
+          </Pressable>
+        </View>
+
+        <View style={styles.stats}>
+          <Stat value={p.readinessPct} suffix="%" label={tr("collection.detail.ready")} />
+          <Stat value={p.targetPct} suffix="%" label={tr("collection.detail.target")} />
+          <Stat value={p.examDaysLeft ?? "—"} label={tr("collection.detail.examDays")} />
+        </View>
+
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={tr("collection.back")}
-          onPress={p.onBack}
-          style={[styles.iconBtn, { borderColor: t.border, backgroundColor: t.surface }]}
+          accessibilityLabel={tr("collection.detail.study", { name: p.name })}
+          onPress={p.onStudy}
+          style={[styles.study, { backgroundColor: t.button }]}
         >
-          <Icon icon={ChevronLeft} size={20} strokeWidth={2.2} />
+          <View style={styles.flex}>
+            <Text variant="subtitulo" tone="onButton" numberOfLines={1} style={styles.studyTitle}>
+              {tr("collection.detail.study", { name: p.name })}
+            </Text>
+            <Text variant="label" tone="onButton" style={styles.studySub}>
+              {tr("collection.detail.ready_count", { count: p.dueCount })}
+            </Text>
+          </View>
+          <View style={[styles.play, { backgroundColor: t.onButton }]}>
+            <Icon icon={Play} size={16} color="button" filled />
+          </View>
         </Pressable>
-        <Text variant="titulo" accessibilityRole="header" numberOfLines={1} style={styles.title}>
-          {p.name}
+
+        <Text variant="legenda" tone="textMuted" accessibilityRole="header" style={styles.section}>
+          {tr("collection.detail.cardsSection", { count: p.cardCount })}
         </Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={tr("common.edit")}
-          onPress={p.onEdit}
-          style={styles.edit}
-        >
-          <Text variant="subtitulo" tone="link" style={styles.editText}>
-            {tr("common.edit")}
-          </Text>
-        </Pressable>
-      </View>
 
-      <View style={styles.stats}>
-        <Stat value={p.readinessPct} suffix="%" label={tr("collection.detail.ready")} />
-        <Stat value={p.targetPct} suffix="%" label={tr("collection.detail.target")} />
-        <Stat value={p.examDaysLeft ?? "—"} label={tr("collection.detail.examDays")} />
-      </View>
-
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={tr("collection.detail.study", { name: p.name })}
-        onPress={p.onStudy}
-        style={[styles.study, { backgroundColor: t.button }]}
-      >
-        <View style={styles.flex}>
-          <Text variant="subtitulo" tone="onButton" numberOfLines={1} style={styles.studyTitle}>
-            {tr("collection.detail.study", { name: p.name })}
-          </Text>
-          <Text variant="label" tone="onButton" style={styles.studySub}>
-            {tr("collection.detail.ready_count", { count: p.dueCount })}
-          </Text>
-        </View>
-        <View style={[styles.play, { backgroundColor: t.onButton }]}>
-          <Icon icon={Play} size={16} color="button" filled />
-        </View>
-      </Pressable>
-
-      <Text variant="legenda" tone="textMuted" accessibilityRole="header" style={styles.section}>
-        {tr("collection.detail.cardsSection", { count: p.cardCount })}
-      </Text>
-
-      <View style={[styles.group, { backgroundColor: t.surface, borderColor: t.border }]}>
-        {p.rows.map((r) => {
-          const k = kindIcon[r.kind];
-          return (
-            <Pressable
-              key={r.id}
-              accessibilityRole="button"
-              accessibilityLabel={r.front}
-              onPress={() => p.onOpenCard(r.id)}
-              style={[styles.row, { borderBottomColor: t.border }]}
+        <View style={[styles.group, { backgroundColor: t.surface, borderColor: t.border }]}>
+          {p.rows.map((r) => {
+            const k = kindIcon[r.kind];
+            return (
+              <Pressable
+                key={r.id}
+                accessibilityRole="button"
+                accessibilityLabel={r.front}
+                onPress={() => p.onOpenCard(r.id)}
+                style={[styles.row, { borderBottomColor: t.border }]}
+              >
+                <View style={[styles.rowIcon, { backgroundColor: k.bg }]}>
+                  <Icon icon={k.icon} size={18} color={k.color} />
+                </View>
+                <Text variant="corpo" numberOfLines={1} style={[styles.front, styles.flex]}>
+                  {r.front}
+                </Text>
+                {r.suspended ? <Tag label={tr("collection.detail.suspended")} /> : null}
+                <Text variant="label" tone="textMuted" style={styles.due}>
+                  {r.due}
+                </Text>
+                <Icon icon={ChevronRight} size={18} color="textMuted" />
+              </Pressable>
+            );
+          })}
+          {p.draftCount > 0 ? (
+            <View
+              accessible
+              accessibilityLabel={`${tr("collection.detail.drafts")}, ${tr("add.soon")}`}
+              accessibilityState={{ disabled: true }}
+              style={[styles.row, styles.soon, { borderBottomColor: t.border }]}
             >
-              <View style={[styles.rowIcon, { backgroundColor: k.bg }]}>
-                <Icon icon={k.icon} size={18} color={k.color} />
+              <View style={[styles.rowIcon, { backgroundColor: t.surfaceMuted }]}>
+                <Icon icon={Pencil} size={18} color="textMuted" />
               </View>
-              <Text variant="corpo" numberOfLines={1} style={[styles.front, styles.flex]}>
-                {r.front}
+              <Text variant="corpo" style={[styles.front, styles.flex]}>
+                {tr("collection.detail.drafts")}
               </Text>
-              {r.suspended ? <Tag label={tr("collection.detail.suspended")} /> : null}
-              <Text variant="label" tone="textMuted" style={styles.due}>
-                {r.due}
-              </Text>
+              <Num size={13} tone="textMuted">
+                {p.draftCount}
+              </Num>
               <Icon icon={ChevronRight} size={18} color="textMuted" />
-            </Pressable>
-          );
-        })}
-        {p.draftCount > 0 ? (
-          <View
-            accessible
-            accessibilityLabel={`${tr("collection.detail.drafts")}, ${tr("add.soon")}`}
-            accessibilityState={{ disabled: true }}
-            style={[styles.row, styles.soon, { borderBottomColor: t.border }]}
+            </View>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr("collection.detail.newCard")}
+            onPress={p.onNewCard}
+            style={[styles.row, styles.lastRow]}
           >
             <View style={[styles.rowIcon, { backgroundColor: t.surfaceMuted }]}>
-              <Icon icon={Pencil} size={18} color="textMuted" />
+              <Icon icon={Plus} size={18} color="textMuted" />
             </View>
             <Text variant="corpo" style={[styles.front, styles.flex]}>
-              {tr("collection.detail.drafts")}
+              {tr("collection.detail.newCard")}
             </Text>
-            <Num size={13} tone="textMuted">
-              {p.draftCount}
-            </Num>
             <Icon icon={ChevronRight} size={18} color="textMuted" />
-          </View>
+          </Pressable>
+        </View>
+
+        {p.rows.length === 0 ? (
+          <Text variant="corpo" tone="textMuted" style={styles.empty}>
+            {tr("collection.detail.noCards")}
+          </Text>
         ) : null}
+
+        {p.hasMore ? (
+          <Button label={tr("common.loadMore")} variant="secondary" onPress={p.onLoadMore} />
+        ) : null}
+
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={tr("collection.detail.newCard")}
-          onPress={p.onNewCard}
-          style={[styles.row, styles.lastRow]}
+          accessibilityLabel={tr("common.delete")}
+          onPress={p.onDelete}
+          style={styles.delete}
         >
-          <View style={[styles.rowIcon, { backgroundColor: t.surfaceMuted }]}>
-            <Icon icon={Plus} size={18} color="textMuted" />
-          </View>
-          <Text variant="corpo" style={[styles.front, styles.flex]}>
-            {tr("collection.detail.newCard")}
+          <Text variant="label" tone="danger" style={styles.deleteText}>
+            {tr("collection.delete.action")}
           </Text>
-          <Icon icon={ChevronRight} size={18} color="textMuted" />
         </Pressable>
-      </View>
-
-      {p.rows.length === 0 ? (
-        <Text variant="corpo" tone="textMuted" style={styles.empty}>
-          {tr("collection.detail.noCards")}
-        </Text>
-      ) : null}
-
-      {p.hasMore ? <Button label={tr("common.loadMore")} variant="secondary" onPress={p.onLoadMore} /> : null}
-
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={tr("common.delete")}
-        onPress={p.onDelete}
-        style={styles.delete}
-      >
-        <Text variant="label" tone="danger" style={styles.deleteText}>
-          {tr("collection.delete.action")}
-        </Text>
-      </Pressable>
+      </Stagger>
     </ScrollView>
   );
 }

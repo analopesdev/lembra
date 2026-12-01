@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { CollectionGlyph, toneColors } from "@/features/collections";
-import { Avatar, Card, Icon, Num, ProgressBar, Ring, Text } from "@/shared/ui";
+import { Avatar, Card, Icon, Num, ProgressBar, Ring, Text, Stagger } from "@/shared/ui";
 import { radius, space } from "@/shared/ui/theme";
 import { useTheme } from "@/shared/ui/useTheme";
 
@@ -94,154 +94,156 @@ export function TodayView({
   const empty = model.dueCount === 0;
   return (
     <ScrollView style={{ backgroundColor: t.background }} contentContainerStyle={styles.content}>
-      <View style={styles.header}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={tr("tabs.profile")}
-          onPress={onOpenProfile}
-          style={styles.avatar}
-        >
-          <Avatar seed={model.avatarSeed} size={44} />
-        </Pressable>
-        <View style={styles.flex}>
-          <Text variant="label" tone="textMuted" style={styles.greeting}>
-            {model.userName === ""
-              ? tr("today.greetingGuest")
-              : tr("today.greeting", { name: model.userName })}
-          </Text>
-          <Text variant="titulo">{tr("today.title")}</Text>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={tr("today.notifications")}
-          onPress={onOpenNotifications}
-          style={[styles.bell, { borderColor: t.border, backgroundColor: t.surface }]}
-        >
-          <Icon icon={Bell} size={20} />
-        </Pressable>
-      </View>
-
-      <View style={[styles.hero, { backgroundColor: t.hero }]}>
-        <View style={styles.heroTop}>
-          <Ring
-            value={model.memoryRatio}
-            accessibilityLabel={`${model.memoryRetained} ${tr("today.inMemory")}`}
+      <Stagger>
+        <View style={styles.header}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr("tabs.profile")}
+            onPress={onOpenProfile}
+            style={styles.avatar}
           >
-            <Num size={32} tone="onHero">
-              {model.memoryRetained}
-            </Num>
-            <Text variant="legenda" tone="onHeroMuted" style={styles.ringCaption}>
-              {tr("today.inMemory")}
+            <Avatar seed={model.avatarSeed} size={44} />
+          </Pressable>
+          <View style={styles.flex}>
+            <Text variant="label" tone="textMuted" style={styles.greeting}>
+              {model.userName === ""
+                ? tr("today.greetingGuest")
+                : tr("today.greeting", { name: model.userName })}
             </Text>
-          </Ring>
-          <View style={styles.heroSide}>
-            {model.streakDays !== null ? (
-              <View style={styles.streakRow}>
-                <View style={[styles.streakIcon, { backgroundColor: t.heroTrack }]}>
-                  <Icon icon={Zap} size={18} color="accent" />
-                </View>
-                <View>
-                  <Num size={16} tone="onHero" style={styles.streakNum}>
-                    {tr("today.streakDays", { count: model.streakDays })}
-                  </Num>
-                  <Text variant="legenda" tone="onHeroMuted">
-                    {tr("today.streakLabel")}
-                  </Text>
-                </View>
-              </View>
-            ) : null}
-            {model.retentionPct !== null ? (
-              <Text variant="legenda" tone="onHeroMuted">
-                {tr("today.retention", { value: model.retentionPct, target: model.retentionTargetPct })}
-              </Text>
-            ) : null}
+            <Text variant="titulo">{tr("today.title")}</Text>
           </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr("today.notifications")}
+            onPress={onOpenNotifications}
+            style={[styles.bell, { borderColor: t.border, backgroundColor: t.surface }]}
+          >
+            <Icon icon={Bell} size={20} />
+          </Pressable>
         </View>
-        {model.week.length > 0 ? <WeekStrip week={model.week} /> : null}
-      </View>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={tr("today.startSession")}
-        onPress={onStartSession}
-        disabled={empty}
-        style={[styles.session, { backgroundColor: t.button, opacity: empty ? 0.6 : 1 }]}
-      >
-        <View style={[styles.sessionIcon, { backgroundColor: t.onButton }]}>
-          <Icon icon={Play} size={16} color="onHero" strokeWidth={0} filled />
-        </View>
-        <View style={styles.flex}>
-          <Text variant="subtitulo" tone="onButton">
-            {tr("today.startSession")}
-          </Text>
-          <Text variant="legenda" tone="onButton" style={styles.sessionSub}>
-            {empty
-              ? model.caughtUpInDays === null
-                ? tr("today.allCaughtUp")
-                : tr("today.caughtUpIn", { days: model.caughtUpInDays })
-              : tr("today.cardsReady", { count: model.dueCount })}
-          </Text>
-        </View>
-        <View style={[styles.pill, { backgroundColor: t.accent }]}>
-          <Num size={13} tone="onButton" style={styles.pillNum}>
-            {tr("today.minutes", { count: model.sessionMinutes })}
-          </Num>
-        </View>
-      </Pressable>
-
-      {!empty && model.caughtUpInDays !== null ? (
-        <Text variant="legenda" tone="textMuted" style={styles.caughtUp}>
-          {tr("today.caughtUpIn", { days: model.caughtUpInDays })}
-        </Text>
-      ) : null}
-
-      {model.collections.length > 0 ? (
-        <>
-          <View style={styles.sectionHead}>
-            <Text variant="subtitulo" style={styles.sectionTitle}>
-              {tr("today.collections")}
-            </Text>
-            <Pressable
-              accessibilityRole="link"
-              accessibilityLabel={tr("today.seeAll")}
-              onPress={onSeeCollections}
+        <View style={[styles.hero, { backgroundColor: t.hero }]}>
+          <View style={styles.heroTop}>
+            <Ring
+              value={model.memoryRatio}
+              accessibilityLabel={`${model.memoryRetained} ${tr("today.inMemory")}`}
             >
-              <Text variant="label" tone="link" style={styles.seeAll}>
-                {tr("today.seeAll")}
+              <Num size={32} tone="onHero">
+                {model.memoryRetained}
+              </Num>
+              <Text variant="legenda" tone="onHeroMuted" style={styles.ringCaption}>
+                {tr("today.inMemory")}
               </Text>
-            </Pressable>
+            </Ring>
+            <View style={styles.heroSide}>
+              {model.streakDays !== null ? (
+                <View style={styles.streakRow}>
+                  <View style={[styles.streakIcon, { backgroundColor: t.heroTrack }]}>
+                    <Icon icon={Zap} size={18} color="accent" />
+                  </View>
+                  <View>
+                    <Num size={16} tone="onHero" style={styles.streakNum}>
+                      {tr("today.streakDays", { count: model.streakDays })}
+                    </Num>
+                    <Text variant="legenda" tone="onHeroMuted">
+                      {tr("today.streakLabel")}
+                    </Text>
+                  </View>
+                </View>
+              ) : null}
+              {model.retentionPct !== null ? (
+                <Text variant="legenda" tone="onHeroMuted">
+                  {tr("today.retention", { value: model.retentionPct, target: model.retentionTargetPct })}
+                </Text>
+              ) : null}
+            </View>
           </View>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.bleed}
-            contentContainerStyle={styles.tiles}
-          >
-            {model.collections.map((c) => (
-              <CollectionTile key={c.id} item={c} onPress={() => onOpenCollection?.(c.id)} />
-            ))}
-          </ScrollView>
-        </>
-      ) : null}
+          {model.week.length > 0 ? <WeekStrip week={model.week} /> : null}
+        </View>
 
-      {model.exam ? (
-        <Card style={styles.exam}>
-          <View style={[styles.examIcon, { backgroundColor: t.tint }]}>
-            <Icon icon={Calendar} size={22} color="onTint" />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr("today.startSession")}
+          onPress={onStartSession}
+          disabled={empty}
+          style={[styles.session, { backgroundColor: t.button, opacity: empty ? 0.6 : 1 }]}
+        >
+          <View style={[styles.sessionIcon, { backgroundColor: t.onButton }]}>
+            <Icon icon={Play} size={16} color="onHero" strokeWidth={0} filled />
           </View>
           <View style={styles.flex}>
-            <Text variant="subtitulo" style={styles.examTitle}>
-              {tr("today.exam", { name: model.exam.name })}
+            <Text variant="subtitulo" tone="onButton">
+              {tr("today.startSession")}
             </Text>
-            <Text variant="legenda" tone="textMuted">
-              {model.exam.readinessPct === null
-                ? tr("today.examLineShort", { count: model.exam.daysLeft })
-                : tr("today.examLine", { days: model.exam.daysLeft, readiness: model.exam.readinessPct })}
+            <Text variant="legenda" tone="onButton" style={styles.sessionSub}>
+              {empty
+                ? model.caughtUpInDays === null
+                  ? tr("today.allCaughtUp")
+                  : tr("today.caughtUpIn", { days: model.caughtUpInDays })
+                : tr("today.cardsReady", { count: model.dueCount })}
             </Text>
           </View>
-          <Icon icon={ChevronRight} size={20} color="textMuted" />
-        </Card>
-      ) : null}
+          <View style={[styles.pill, { backgroundColor: t.accent }]}>
+            <Num size={13} tone="onButton" style={styles.pillNum}>
+              {tr("today.minutes", { count: model.sessionMinutes })}
+            </Num>
+          </View>
+        </Pressable>
+
+        {!empty && model.caughtUpInDays !== null ? (
+          <Text variant="legenda" tone="textMuted" style={styles.caughtUp}>
+            {tr("today.caughtUpIn", { days: model.caughtUpInDays })}
+          </Text>
+        ) : null}
+
+        {model.collections.length > 0 ? (
+          <>
+            <View style={styles.sectionHead}>
+              <Text variant="subtitulo" style={styles.sectionTitle}>
+                {tr("today.collections")}
+              </Text>
+              <Pressable
+                accessibilityRole="link"
+                accessibilityLabel={tr("today.seeAll")}
+                onPress={onSeeCollections}
+              >
+                <Text variant="label" tone="link" style={styles.seeAll}>
+                  {tr("today.seeAll")}
+                </Text>
+              </Pressable>
+            </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.bleed}
+              contentContainerStyle={styles.tiles}
+            >
+              {model.collections.map((c) => (
+                <CollectionTile key={c.id} item={c} onPress={() => onOpenCollection?.(c.id)} />
+              ))}
+            </ScrollView>
+          </>
+        ) : null}
+
+        {model.exam ? (
+          <Card style={styles.exam}>
+            <View style={[styles.examIcon, { backgroundColor: t.tint }]}>
+              <Icon icon={Calendar} size={22} color="onTint" />
+            </View>
+            <View style={styles.flex}>
+              <Text variant="subtitulo" style={styles.examTitle}>
+                {tr("today.exam", { name: model.exam.name })}
+              </Text>
+              <Text variant="legenda" tone="textMuted">
+                {model.exam.readinessPct === null
+                  ? tr("today.examLineShort", { count: model.exam.daysLeft })
+                  : tr("today.examLine", { days: model.exam.daysLeft, readiness: model.exam.readinessPct })}
+              </Text>
+            </View>
+            <Icon icon={ChevronRight} size={20} color="textMuted" />
+          </Card>
+        ) : null}
+      </Stagger>
     </ScrollView>
   );
 }

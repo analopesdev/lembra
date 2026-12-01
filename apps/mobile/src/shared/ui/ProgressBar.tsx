@@ -1,4 +1,7 @@
-import { StyleSheet, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Animated, StyleSheet, View } from "react-native";
+
+import { easeOut } from "./motion";
 
 import { radius } from "./theme";
 import { useTheme, type Colors } from "./useTheme";
@@ -14,6 +17,17 @@ type Props = {
 export function ProgressBar({ value, fill = "button", track = "surface", accessibilityLabel }: Props) {
   const t = useTheme();
   const pct = Math.round(Math.min(1, Math.max(0, value)) * 100);
+  const [width] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const run = Animated.timing(width, {
+      toValue: pct,
+      duration: 1000,
+      easing: easeOut,
+      useNativeDriver: false,
+    });
+    run.start();
+    return () => run.stop();
+  }, [width, pct]);
   return (
     <View
       accessible
@@ -22,7 +36,15 @@ export function ProgressBar({ value, fill = "button", track = "surface", accessi
       accessibilityValue={{ min: 0, max: 100, now: pct }}
       style={[styles.track, { backgroundColor: t[track] }]}
     >
-      <View style={[styles.fill, { width: `${pct}%`, backgroundColor: t[fill as keyof Colors] ?? fill }]} />
+      <Animated.View
+        style={[
+          styles.fill,
+          {
+            width: width.interpolate({ inputRange: [0, 100], outputRange: ["0%", "100%"] }),
+            backgroundColor: t[fill as keyof Colors] ?? fill,
+          },
+        ]}
+      />
     </View>
   );
 }

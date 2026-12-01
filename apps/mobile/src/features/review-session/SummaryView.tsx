@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 
-import { Button, Card, Num, Text } from "@/shared/ui";
+import { Button, Card, Confetti, Num, Pop, Reveal, Text } from "@/shared/ui";
 import { space } from "@/shared/ui/theme";
 import { useTheme } from "@/shared/ui/useTheme";
 
@@ -32,22 +32,27 @@ export function SummaryView({ summary, onBack }: Props) {
   const delta = summary.memoryAfter - summary.memoryBefore;
   return (
     <View style={[styles.screen, { backgroundColor: t.background }]}>
-      <Text variant="titulo" accessibilityRole="header">
-        {tr("review.summary.title")}
-      </Text>
-      <Card style={styles.card}>
-        <Stat label={tr("review.summary.reviewed")} value={String(summary.reviewed)} />
-        <Stat label={tr("review.summary.hits")} value={String(summary.hits)} />
-        <Stat
-          label={tr("review.summary.memory")}
-          value={`${summary.memoryAfter} (${delta >= 0 ? "+" : ""}${delta})`}
-        />
-        {summary.retries > 0 ? (
-          <Stat label={tr("review.summary.retries")} value={String(summary.retries)} />
-        ) : null}
-      </Card>
+      <Pop>
+        <Text variant="titulo" accessibilityRole="header">
+          {tr("review.summary.title")}
+        </Text>
+      </Pop>
+      <Reveal index={1}>
+        <Card style={styles.card}>
+          <Stat label={tr("review.summary.reviewed")} value={String(summary.reviewed)} />
+          <Stat label={tr("review.summary.hits")} value={String(summary.hits)} />
+          <Stat
+            label={tr("review.summary.memory")}
+            value={`${summary.memoryAfter} (${delta >= 0 ? "+" : ""}${delta})`}
+          />
+          {summary.retries > 0 ? (
+            <Stat label={tr("review.summary.retries")} value={String(summary.retries)} />
+          ) : null}
+        </Card>
+      </Reveal>
       <View style={styles.flex} />
       <Button label={tr("review.summary.back")} onPress={onBack} />
+      {summary.reviewed > 0 ? <Confetti /> : null}
     </View>
   );
 }

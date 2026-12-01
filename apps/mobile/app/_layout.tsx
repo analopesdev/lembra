@@ -35,5 +35,7 @@ export default function RootLayout() {
     Sora_700Bold,
   });
   if (!loaded && !error) return null; // fontes locais carregam em milissegundos; evita piscar com fonte errada
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <Stack screenOptions={{ headerShown: false, animation: "slide_from_right", animationDuration: 420 }} />
+  );
 }
