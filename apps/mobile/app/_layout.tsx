@@ -7,6 +7,7 @@ import {
   Manrope_700Bold,
   Manrope_800ExtraBold,
 } from "@expo-google-fonts/manrope";
+import { Fredoka_600SemiBold, Fredoka_700Bold } from "@expo-google-fonts/fredoka";
 import { Sora_500Medium, Sora_600SemiBold, Sora_700Bold } from "@expo-google-fonts/sora";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
@@ -22,6 +23,8 @@ export default function RootLayout() {
   useMediaUploads();
   // Manrope para texto e Sora (tabular-nums) para números de dados (DESIGN.md).
   const [loaded, error] = useFonts({
+    Fredoka_600SemiBold,
+    Fredoka_700Bold,
     Manrope_400Regular,
     Manrope_500Medium,
     Manrope_600SemiBold,

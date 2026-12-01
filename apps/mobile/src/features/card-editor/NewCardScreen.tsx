@@ -22,6 +22,7 @@ import { reversedCompanion, syncCompanion } from "@/domain/card/kind";
 import type { Card, CardKind, Collection, Importance } from "@/domain/types";
 import { ConfirmSheet } from "@/shared/ui";
 
+import type { MediaInfo } from "./MediaStrip";
 import { NewCardView } from "./NewCardView";
 import type { RichValue } from "./richTypes";
 
@@ -51,8 +52,26 @@ export function NewCardScreen({ onDone, onClose, initialCollectionId, cardId }: 
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const [mediaUris, setMediaUris] = useState<Record<string, string>>({});
+  const [media, setMedia] = useState<Record<string, MediaInfo>>({});
   const editing = cardId !== undefined;
+
+  useEffect(() => {
+    let cancelled = false;
+    const ids = [...(frontRich ? mediaIds(frontRich) : []), ...(backRich ? mediaIds(backRich) : [])];
+    if (ids.length === 0) return;
+    void getContainer().then(async (c) => {
+      const found = await Promise.all(ids.map((id) => c.media.get(id)));
+      if (cancelled) return;
+      setMedia(
+        Object.fromEntries(
+          found.flatMap((m) => (m ? [[m.id, { uri: m.localPath, bytes: m.byteSize }] as const] : [])),
+        ),
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [frontRich, backRich]);
 
   useEffect(() => {
     let off: (() => void) | null = null;
@@ -224,7 +243,6 @@ export function NewCardScreen({ onDone, onClose, initialCollectionId, cardId }: 
       uploadedAt: null,
       createdAt: c.now(),
     });
-    setMediaUris((prev) => ({ ...prev, [id]: stored.path }));
     const apply = side === "front" ? setFrontRich : setBackRich;
     const text = side === "front" ? front : back;
     apply((prev) => appendMedia(prev ?? fromPlainText(text), captured.kind, id));
@@ -241,7 +259,7 @@ export function NewCardScreen({ onDone, onClose, initialCollectionId, cardId }: 
         onBackRich={onBackRich}
         frontDoc={frontRich}
         backDoc={backRich}
-        mediaUris={mediaUris}
+        media={media}
         onFrontImage={() => void attach("front", "image")}
         onFrontAudio={() => void attach("front", "audio")}
         onBackImage={() => void attach("back", "image")}
